@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>morluto/rea — Reverse Engineer Anything: AI 에이전트 기반 차세대 소프트웨어 역공학</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+:root{
+  --navy:10,16,28;
+  --ac:#00d2ff;
+  --ac-rgb:0,210,255;
+  --ink:#ffffff;
+  --mu:rgba(235,242,255,.82);
+  --dim:rgba(180,200,230,.58);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html,body{width:100%;height:100%;overflow:hidden;background:#05070c;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink)}
+
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#05070c}
+
+/* 배경 2중 레이어 (크로스페이드 + 켄번스) */
+.bg{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;will-change:transform,opacity}
+.bg.show{opacity:1;animation:kenburns 18s cubic-bezier(.25,1,.3,1) infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate(-0.8%,-0.5%)}}
+
+/* 다크 비네팅 & 시네마틱 오버레이 */
+.shade{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 50%,rgba(var(--navy),.35) 0%,rgba(var(--navy),.65) 65%,rgba(var(--navy),.88) 100%),
+    linear-gradient(180deg,rgba(var(--navy),.62) 0%,rgba(var(--navy),.22) 30%,rgba(var(--navy),.26) 70%,rgba(var(--navy),.82) 100%);
+}
+.rays{position:absolute;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg at 50% 118%,rgba(var(--ac-rgb),.05) 0deg 1.2deg,transparent 1.2deg 9deg);
+  -webkit-mask:radial-gradient(ellipse 60% 70% at 50% 100%,#000 10%,transparent 75%);
+          mask:radial-gradient(ellipse 60% 70% at 50% 100%,#000 10%,transparent 75%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hud{position:absolute;width:46px;height:46px;border:2px solid rgba(255,255,255,.22);pointer-events:none}
+.hud.tl{left:56px;top:136px;border-right:0;border-bottom:0}
+.hud.tr{right:56px;top:136px;border-left:0;border-bottom:0}
+.hud.bl{left:56px;bottom:56px;border-right:0;border-top:0}
+.hud.br{right:56px;bottom:56px;border-left:0;border-top:0}
+
+/* --- 상단 인터랙티브 챕터 바 --- */
+#topbar{position:absolute;left:48px;right:48px;top:34px;height:66px;display:flex;align-items:center;gap:8px;padding:8px;
+  background:rgba(var(--navy),.55);border:1px solid rgba(255,255,255,.09);border-radius:16px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;height:100%;padding:0 18px 0 12px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(var(--ac-rgb),.22),rgba(var(--ac-rgb),.05));border:1px solid rgba(var(--ac-rgb),.35);
+  font-size:15px;font-weight:800;letter-spacing:.12em;white-space:nowrap;cursor:pointer;user-select:none;transition:transform .15s,box-shadow .15s}
+.brand:hover{box-shadow:0 0 18px rgba(var(--ac-rgb),.4);transform:translateY(-1px)}
+.brand iconify-icon{font-size:24px;color:var(--ac)}
+.tab{flex:1;position:relative;height:100%;display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:10px;
+  color:var(--dim);font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;transition:color .3s,background .3s,border-color .3s;
+  border:1px solid transparent;cursor:pointer;user-select:none}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.tab b{font-size:14px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+.tab.on{color:var(--ink);background:rgba(var(--ac-rgb),.13);border-color:rgba(var(--ac-rgb),.38)}
+.tab.on:hover{background:rgba(var(--ac-rgb),.2);border-color:rgba(var(--ac-rgb),.55)}
+.tab.on b{color:var(--ac);opacity:1}
+.tab.done{color:rgba(235,240,250,.62)}
+.tab .gauge{position:absolute;left:18px;right:18px;bottom:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;opacity:0;transition:opacity .4s}
+.tab.on .gauge{opacity:1}
+.tab .gauge i{display:block;height:100%;width:0;background:var(--ac);box-shadow:0 0 10px var(--ac);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+
+/* --- 슬라이드 본문 공통 --- */
+#slide{position:absolute;left:0;right:0;top:100px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 160px 110px;text-align:center;z-index:2;word-break:keep-all}
+.eyebrow{font-size:23px;font-weight:600;color:var(--ac);letter-spacing:.04em;margin-bottom:18px;text-shadow:0 0 18px rgba(var(--ac-rgb),.6), 0 2px 8px rgba(0,0,0,.9);word-break:keep-all}
+.title{font-size:76px;font-weight:800;line-height:1.18;letter-spacing:-.03em;text-shadow:0 4px 30px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,1);word-break:keep-all}
+.title em,.quote em{font-style:normal;color:var(--ac)}
+.sub{font-size:30px;font-weight:500;color:var(--mu);margin-top:26px;line-height:1.5;text-shadow:0 2px 12px rgba(0,0,0,.85);word-break:keep-all}
+.note{position:absolute;left:0;right:0;bottom:74px;font-size:21px;color:var(--dim);font-weight:500;text-shadow:0 2px 10px rgba(0,0,0,.9);word-break:keep-all}
+.credit{position:absolute;left:120px;bottom:22px;font-size:13px;color:rgba(255,255,255,.3);z-index:3;letter-spacing:.02em}
+
+/* --- reveal: data-s 순서대로 페이드업 --- */
+[data-s]{opacity:0;transform:translateY(26px);transition:opacity .75s ease var(--d,0s),transform .85s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+[data-s].on{opacity:1;transform:none}
+
+/* cover */
+.cover .chip{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;font-size:20px;font-weight:700;letter-spacing:.14em;color:var(--ac);
+  background:rgba(var(--ac-rgb),.1);border:1px solid rgba(var(--ac-rgb),.4);margin-bottom:34px;word-break:keep-all}
+.cover .title{font-size:112px;line-height:1.12}
+.cover .meta{margin-top:48px;font-size:19px;letter-spacing:.24em;color:var(--dim);font-weight:600}
+
+/* bullets */
+.bullets{margin-top:58px;display:flex;flex-direction:column;gap:26px;text-align:left}
+.bullet{display:flex;align-items:center;gap:26px;font-size:34px;font-weight:500;color:var(--mu);text-shadow:0 2px 14px rgba(0,0,0,.95);word-break:keep-all}
+.ico{flex:none;width:68px;height:68px;border-radius:16px;display:grid;place-items:center;font-size:32px;color:var(--ac);
+  background:rgba(var(--navy),.75);border:1.5px solid rgba(var(--ac-rgb),.5);box-shadow:0 0 24px rgba(var(--ac-rgb),.2)}
+.bullet.em{color:var(--ink);font-weight:800}
+.bullet.em .ico{background:rgba(var(--navy),.85);border-color:var(--ac);box-shadow:0 0 34px rgba(var(--ac-rgb),.45)}
+
+/* stats */
+.stats{margin-top:64px;display:flex;align-items:stretch;justify-content:center}
+.stat{padding:0 70px;display:flex;flex-direction:column;align-items:center}
+.stat+.stat{border-left:1px solid rgba(255,255,255,.14)}
+.stat .v{font-size:180px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px rgba(0,0,0,.95), 0 0 50px rgba(var(--ac-rgb),.35)}
+.stat .v small{font-size:64px;color:var(--ac);margin-left:6px;letter-spacing:0}
+.stat .l{margin-top:22px;font-size:27px;color:var(--mu);font-weight:500;max-width:700px;white-space:nowrap;line-height:1.45;text-shadow:0 2px 14px rgba(0,0,0,.95)}
+
+/* flow */
+.flow{margin-top:70px;display:flex;align-items:flex-start;justify-content:center}
+.step{width:420px;display:flex;flex-direction:column;align-items:center}
+.dia{width:112px;height:112px;display:grid;place-items:center;position:relative;margin:14px 0 40px}
+.dia::before{content:'';position:absolute;inset:0;transform:rotate(45deg) scale(.82);border-radius:14px;
+  background:rgba(var(--navy),.75);border:2px solid rgba(var(--ac-rgb),.75);box-shadow:0 0 30px rgba(var(--ac-rgb),.4),inset 0 0 22px rgba(var(--ac-rgb),.18)}
+.dia span{position:relative;font-size:38px;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}
+.step .lb{font-size:38px;font-weight:700;line-height:1.3;white-space:nowrap}
+.step .lb::after{content:'';display:block;width:56px;height:3px;margin:18px auto 0;background:var(--ac);border-radius:2px;opacity:.8}
+.step .ds{margin-top:16px;font-size:23px;color:var(--mu);line-height:1.45;white-space:nowrap;word-break:keep-all;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.arrow{width:100px;height:2px;margin-top:68px;position:relative;transform-origin:left center;
+  background:linear-gradient(90deg,rgba(var(--ac-rgb),.1),var(--ac));box-shadow:0 0 12px rgba(var(--ac-rgb),.6)}
+.arrow::after{content:'';position:absolute;right:-2px;top:-6px;border-left:12px solid var(--ac);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.arrow[data-s]{transform:scaleX(0)}
+.arrow[data-s].on{transform:scaleX(1)}
+
+/* compare */
+.compare{margin-top:54px;display:flex;gap:40px;text-align:left}
+.panel{width:700px;padding:44px 48px;border-radius:24px;background:rgba(var(--navy),.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.panel.hi{background:rgba(var(--ac-rgb),.1);border-color:rgba(var(--ac-rgb),.5);box-shadow:0 0 50px rgba(var(--ac-rgb),.18)}
+.panel h3{display:flex;align-items:center;gap:16px;font-size:38px;font-weight:800;margin-bottom:28px;word-break:keep-all}
+.panel h3 iconify-icon{font-size:40px;color:var(--dim);flex-shrink:0}
+.panel.hi h3 iconify-icon{color:var(--ac)}
+.panel li{list-style:none;font-size:26px;line-height:1.45;color:var(--mu);padding:14px 0;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:14px;align-items:flex-start;word-break:keep-all}
+.panel li::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--dim);flex-shrink:0;margin-top:12px}
+.panel.hi li{color:var(--ink)}
+.panel.hi li::before{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+
+/* quote */
+.quote{font-size:74px;font-weight:700;line-height:1.35;letter-spacing:-.025em;text-shadow:0 4px 30px rgba(0,0,0,.95);position:relative}
+.quote::before, .quote::after{content:none !important;display:none !important}
+.by{margin-top:44px;font-size:24px;color:var(--dim);letter-spacing:.08em}
+
+/* timeline */
+.timeline{margin-top:54px;display:flex;position:relative;width:1520px;padding:46px 40px 38px;background:rgba(var(--navy),.75);border:1px solid rgba(255,255,255,.14);border-radius:24px;backdrop-filter:blur(8px);box-shadow:0 16px 48px rgba(0,0,0,.6)}
+.timeline::before{content:'';position:absolute;left:14%;right:14%;top:59px;height:2px;background:linear-gradient(90deg,rgba(var(--ac-rgb),.2),var(--ac),rgba(var(--ac-rgb),.2))}
+.tl-item{flex:1;display:flex;flex-direction:column;align-items:center}
+.tl-item .dot{width:28px;height:28px;border-radius:50%;background:#0a0f1a;border:3px solid var(--ac);box-shadow:0 0 20px rgba(var(--ac-rgb),.7);position:relative}
+.tl-item.em .dot{background:var(--ac)}
+.tl-item .t{margin-top:28px;font-size:24px;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums;letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.tl-item .lb{margin-top:10px;font-size:36px;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.95)}
+.tl-item .ds{margin-top:14px;font-size:22px;color:var(--mu);line-height:1.6;white-space:nowrap;word-break:keep-all;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+
+/* closing */
+.closing .title{font-size:104px}
+.chips{margin-top:56px;display:flex;gap:18px;justify-content:center}
+.chips span{padding:16px 30px;border-radius:999px;font-size:25px;font-weight:600;background:rgba(var(--navy),.55);border:1px solid rgba(var(--ac-rgb),.45);backdrop-filter:blur(6px)}
+
+/* --- 네비 · 점프 --- */
+#nav{position:absolute;right:120px;bottom:20px;display:flex;align-items:center;gap:6px;z-index:6;opacity:.55;transition:opacity .3s}
+#nav:hover{opacity:1}
+#nav button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(var(--navy),.6);color:var(--ink);font-size:16px;cursor:pointer}
+#counter{min-width:84px;text-align:center;font-size:17px;font-weight:600;color:var(--mu);cursor:pointer;font-variant-numeric:tabular-nums}
+#jump-toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);padding:14px 26px;border-radius:14px;font-size:22px;font-weight:700;
+  background:rgba(var(--navy),.85);border:1px solid rgba(var(--ac-rgb),.5);z-index:9;display:none}
+#jump-toast b{color:var(--ac)}
+#jump-modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:10}
+#jump-modal.open{display:grid}
+#jump-modal form{padding:40px 48px;border-radius:22px;background:rgba(var(--navy),.92);border:1px solid rgba(var(--ac-rgb),.45);display:flex;flex-direction:column;gap:20px;align-items:center}
+#jump-modal label{font-size:24px;font-weight:700;color:var(--ac)}
+#jump-input{width:160px;height:56px;font-size:32px;font-weight:700;text-align:center;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#05070c;color:var(--ink)}
+#jump-modal button{padding:12px 32px;border-radius:12px;font-size:18px;font-weight:700;background:var(--ac);color:#05070c;border:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){
+  .bg.show{animation:none}
+  [data-s]{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
+  <div class="shade"></div><div class="rays"></div><div class="grain"></div>
+  <div class="hud tl"></div><div class="hud tr"></div><div class="hud bl"></div><div class="hud br"></div>
+  <div id="topbar"></div>
+  <div id="slide"></div>
+  <div class="credit" id="credit"></div>
+  <div id="nav"><button id="prev" aria-label="이전">◀</button><span id="counter" title="클릭하거나 G 키로 페이지 이동"></span><button id="next" aria-label="다음">▶</button></div>
+  <div id="jump-toast">Go to <b id="jump-num"></b></div>
+  <div id="jump-modal"><form><label for="jump-input">페이지 바로 이동</label><input id="jump-input" type="number" min="1"><button>이동</button></form></div>
+</div>
+
+<script>
+/* ===================== 덱 데이터 — morluto/rea 심층 분석 (18장) ===================== */
+const DECK = {
+  brand: { name: 'REA ENGINE', icon: 'solar:code-scan-bold' },
+  accent: '#00d2ff',
+  reveal: 'auto',
+  chapters: ['패러다임의 전환', 'MCP 기반 동작 로직', '전방위 분석과 실전', '한계와 보안 거버넌스'],
+  slides: [
+    // 01. cover
+    {
+      layout: 'cover', chapter: 0,
+      bg: 'photo-1526374965328-7f61d4dc18c5', photo: 'Markus Spiske',
+      eyebrow: 'MORLUTO / REA · THE OPEN SOURCE REVOLUTION',
+      title: '무엇이든 역공학하다<br><em>Reverse Engineer Anything (REA)</em>',
+      sub: 'One MCP for Reverse Engineering — 바이너리부터 런타임까지 AI 에이전트로 해체하다',
+      meta: 'GITHUB 170K+ STARS · MCP ARCHITECTURE · CLEAN-ROOM REBUILD'
+    },
+    // 02. stats
+    {
+      layout: 'stats', chapter: 0,
+      bg: 'photo-1680992046626-418f7e910589', photo: 'Tyler',
+      eyebrow: '글로벌 엔지니어링 생태계의 열광',
+      title: '수치로 입증된 REA의 파괴적 영향력',
+      items: [
+        { value: '170', unit: 'K+', label: 'GitHub 오픈소스 전 세계 스타 및 폭발적 커뮤니티 호응' },
+        { value: '3,205', unit: '건', label: 'DX-Ball x86 어셈블리 재구현 검증 테스트 100% 통과' }
+      ],
+      note: '출처 · morluto/rea GitHub Repository & Official Showcase Benchmark 2026'
+    },
+    // 03. compare
+    {
+      layout: 'compare', chapter: 0,
+      bg: 'photo-1501290301209-7a0323622985', photo: 'Robin Pierre',
+      eyebrow: '추측형 환각 vs 4계층 증거 체계',
+      title: '환각을 원천 차단하는 EvidenceLedger',
+      left: {
+        title: '기존 LLM의 추측형 분석',
+        icon: 'solar:chat-round-line-bold',
+        items: [
+          '텍스트나 스크린샷만 보고 내부 작동 원리를 상상·추측',
+          '실제 바이너리 제어 흐름과 동떨어진 치명적인 환각 발생',
+          '불확실한 가설을 사실인 것처럼 확신하여 결함 코드 양산'
+        ]
+      },
+      right: {
+        title: 'REA 증거 기반 분석',
+        icon: 'solar:bolt-circle-bold',
+        items: [
+          '관찰·도출·추론·미확인(Unknowns)을 엄격히 분리 보고',
+          '파일 다이제스트, 바이트 오프셋, 호출 그래프 증거 첨부',
+          '검증되지 않은 영역을 솔직히 명시하여 무결점 코드 완성'
+        ]
+      },
+      note: 'REA의 본질은 상상이 아닌 실제 디컴파일 증거와 불확실성(Unknowns)의 투명한 공개입니다'
+    },
+    // 04. quote
+    {
+      layout: 'quote', chapter: 0,
+      bg: 'photo-1738844153732-a485f0e78382', photo: 'William Koo',
+      eyebrow: 'THE REA CORE PHILOSOPHY',
+      quote: '마음에 드는 기능을 발견했다면,<br><em>바이너리 수준까지 그 작동 원리를 투명하게 이해하라</em>',
+      by: 'MORLUTO / REA CREATOR MANIFESTO · 2026'
+    },
+    // 05. flow
+    {
+      layout: 'flow', chapter: 1,
+      bg: 'photo-1655890006065-edefcd764af6', photo: 'D koi',
+      eyebrow: 'MCP 에이전트 런타임',
+      title: '에이전트와 도구를 잇는 3계층 아키텍처',
+      steps: [
+        { label: '에이전트 MCP 클라이언트', desc: 'Claude Code, Cursor, Codex 연동<br>자연어로 대상 기능 분석 질의' },
+        { label: 'REA MCP 브리지 엔진', desc: 'SessionProviderRouter 디스패칭<br>Ghidra·Hopper·JADX 통합 연산' },
+        { label: '증거 원장 (Ledger)', desc: '의사코드·심볼·미확인 영역 반환<br>에이전트가 완벽한 구현 코드 작성' }
+      ],
+      note: '의존성이 안쪽으로 흐르는 단방향 도메인 구조와 불변 세션 바인딩 설계'
+    },
+    // 06. bullets
+    {
+      layout: 'bullets', chapter: 1,
+      bg: 'photo-1592659762303-90081d34b277', photo: 'Vishnu Mohanan',
+      eyebrow: '분석 엔진 브리지 기술',
+      title: '네이티브 분석 도구와의 무결점 결합',
+      items: [
+        { icon: 'solar:server-square-bold', text: 'Ghidra Java Bridge: 헤드리스 스크립트로 임시 DB를 생성하고 CFG 및 역컴파일 추출' },
+        { icon: 'solar:cpu-bolt-bold', text: 'Hopper Python Bridge: 유닉스 도메인 소켓 프로토콜로 Hopper 코어 직접 제어' },
+        { icon: 'solar:shield-check-bold', text: 'IDA Pro MCP Proxy: GUI 인스턴스 손상 없이 읽기 전용으로 안전하게 심볼 탐색' },
+        { icon: 'solar:refresh-circle-bold', text: 'BYO 툴체인 원칙: 상용 도구 라이선스를 침해하지 않는 엄격한 사용자 소유 모델', em: true }
+      ],
+      note: '사용자가 소유한 분석 도구를 손상 없이 안전하게 에이전트 도구로 확장합니다'
+    },
+    // 07. compare
+    {
+      layout: 'compare', chapter: 1,
+      bg: 'photo-1593062037896-764e9f52029e', photo: 'Tim Mossholder',
+      eyebrow: '단편적 CLI vs REA 통합 세션',
+      title: '파편화된 도구를 단일 워크플로우로 융합',
+      left: {
+        title: '개별 CLI/GUI 도구 사용',
+        icon: 'solar:history-bold',
+        items: [
+          '도구마다 서로 다른 명령어, 포맷, 비호환 출력 데이터',
+          '분석 중간 상태를 공유하지 못해 반복적인 수동 디컴파일',
+          '분석 결과와 코드 작성 환경이 분리되어 극심한 컨텍스트 전환'
+        ]
+      },
+      right: {
+        title: 'REA 통합 MCP 세션',
+        icon: 'solar:tuning-square-bold',
+        items: [
+          '정적 분석부터 동적 런타임까지 단일 MCP 인터페이스 제공',
+          '불변 세션 캐시(SnapshotCache)로 중복 분석 연산 제거',
+          '코딩 에이전트 안에서 분석과 구현, 테스트가 원스톱 완결'
+        ]
+      },
+      note: 'CLI와 MCP 어댑터가 완벽히 동일한 비즈니스 로직과 캐시 계층을 공유합니다'
+    },
+    // 08. quote
+    {
+      layout: 'quote', chapter: 1,
+      bg: 'photo-1672872476232-da16b45c9001', photo: 'Nat',
+      eyebrow: 'ARCHITECTURE PRINCIPLE',
+      quote: '최적화의 제1원칙은 에이전트의 토큰이다.<br><em>가장 간결하고 충분한 증거만이 진실을 증명한다.</em>',
+      by: 'REA PERFORMANCE DESIGN GUIDELINE · 2026'
+    },
+    // 09. bullets
+    {
+      layout: 'bullets', chapter: 2,
+      bg: 'photo-1759661881353-5b9cc55e1cf4', photo: 'Jakub Żerdzicki',
+      eyebrow: '컴파일 언어 심층 분석',
+      title: '설치 없이 파싱하는 모던 컴파일 바이너리',
+      items: [
+        { icon: 'solar:code-file-bold', text: 'Go 바이너리: Go 툴체인 없이도 내장 컴파일러 버전, 모듈, replace 지시어 파싱' },
+        { icon: 'solar:cpu-bold', text: 'Rust 바이너리: cargo-auditable 메타데이터 추출로 사용된 크레이트 의존성 복원' },
+        { icon: 'solar:file-check-bold', text: 'WebAssembly (WASM): WABT 연동을 통해 정확한 WAT 디코딩 및 섹션 검증' },
+        { icon: 'solar:database-bold', text: 'SQLite 로컬 DB: Node 24/26 네이티브로 테이블, 인덱스, 트리거, WAL 스냅샷 추출', em: true }
+      ],
+      note: '런타임 환경을 오염시키지 않는 순수 정적 파서로 빌드 메타데이터를 즉각 복원합니다'
+    },
+    // 10. flow
+    {
+      layout: 'flow', chapter: 2,
+      bg: 'photo-1597733336794-12d05021d510', photo: 'JJ Ying',
+      eyebrow: 'JavaScript & Electron 분석',
+      title: '웹 & 데스크톱 앱의 완전한 분해 경로',
+      steps: [
+        { label: 'ASAR 번들 언팩', desc: '단일 아카이브 파일트리 분해<br>preload 및 메인 프로세스 분리' },
+        { label: '소스맵 & IPC 추적', desc: '난독화된 번들을 원본 심볼 복구<br>렌더러-메인 간 IPC 채널 식별' },
+        { label: '네이티브 애드온 분석', desc: '.node C++ 바인딩을 추출하여<br>OS 시스템 콜과의 접점 규명' }
+      ],
+      note: '정적 JavaScript 분석은 네이티브 분석 엔진 없이 순수 Node.js만으로 즉시 구동됩니다'
+    },
+    // 11. bullets
+    {
+      layout: 'bullets', chapter: 2,
+      bg: 'photo-1614064641938-3bbee52942c7', photo: 'FlyD',
+      eyebrow: '모바일·펌웨어·네트워크 캡처',
+      title: '시스템 하부 레이어까지 확장된 분석망',
+      items: [
+        { icon: 'solar:devices-bold', text: 'Android & Flutter: 헤드리스 JADX로 DEX 디컴파일, Dart 스냅샷 해시 분석' },
+        { icon: 'solar:box-bold', text: '펌웨어 추출: Binwalk / Unblob 연동으로 펌웨어 영역 분해 및 네이티브 핸드오프' },
+        { icon: 'solar:network-bold', text: '패킷 & 네트워크: TShark 기반 PCAP 요약(DNS, TLS SNI) 및 HAR/SAZ 캡처' },
+        { icon: 'solar:bug-bold', text: '리눅스 크래시 진단: pwntools 연동으로 코어 덤프 레지스터와 메모리 매핑 분석', em: true }
+      ],
+      note: '하드웨어 펌웨어부터 앱 계층, 네트워크 트래픽까지 하나의 도구로 통합 조사합니다'
+    },
+    // 12. flow
+    {
+      layout: 'flow', chapter: 2,
+      bg: 'photo-1647427060118-4911c9821b82', photo: 'Simon Kadula',
+      eyebrow: 'SHOWCASE 01 · DX-BALL',
+      title: '63바이트 사운드 패닝의 수학적 완전 복원',
+      steps: [
+        { label: '사운드 호출 역추적', desc: 'x86 어셈블리 내 사운드 함수 추적<br>화면 좌표와 볼륨 파라미터 식별' },
+        { label: '패닝 보조 함수 분석', desc: '불완전한 디컴파일러 의사코드를<br>정밀 수학 공식으로 재해석' },
+        { label: '3,205개 전수 테스트', desc: '원작 바이너리와 1:1 출력 비교<br>완벽한 C 소스코드 재구현 달성' }
+      ],
+      note: '컴파일된 함수의 63바이트 전체를 비트 단위로 완벽하게 재현 (N0zoM1z0/dx-ball)'
+    },
+    // 13. compare
+    {
+      layout: 'compare', chapter: 2,
+      bg: 'photo-1763771787035-99c6c28ec78e', photo: 'Zoshua Colah',
+      eyebrow: 'SHOWCASE 02 & 03',
+      title: '노션의 IPC 브리지와 PC-98 고전 탄막 복원',
+      left: {
+        title: 'Notion 클립보드 브리지 추적',
+        icon: 'solar:document-text-bold',
+        items: [
+          '렌더러 UI의 클립보드 복사 이벤트 API 감지',
+          'Preload 스크립트와 IPC 채널을 거쳐 메인 프로세스 역추적',
+          '서식 있는 텍스트와 블록 메타데이터 전달 메커니즘 완전 규명'
+        ]
+      },
+      right: {
+        title: 'TH04 고전 DOS 탄막 수학 복원',
+        icon: 'solar:gamepad-bold',
+        items: [
+          'PC-98 16비트 실모드 어셈블리 명령 직접 검사',
+          '고정 각도와 조준 각도를 연산하는 삼각함수 로직 복원',
+          '당시 Borland C++ 컴파일러 출력과 바이트 단위 대조 완료'
+        ]
+      },
+      note: '현대 일렉트론 앱부터 30년 전 16비트 레트로 게임까지 동일한 방법론으로 정복'
+    },
+    // 14. compare
+    {
+      layout: 'compare', chapter: 2,
+      bg: 'photo-1755282464678-31862372f805', photo: 'Steve A Johnson',
+      eyebrow: '단순 복제 vs 클린룸 재구현',
+      title: '법적 침해 없는 클린룸(Clean-Room) 엔지니어링',
+      left: {
+        title: '단순 디컴파일 복사 (위험)',
+        icon: 'solar:copy-bold',
+        items: [
+          '디컴파일러가 뱉어낸 원시 C/JS 코드를 그대로 프로젝트에 삽입',
+          '원작자의 독점적 표현(Expression) 및 저작권 침해 분쟁 초래',
+          '난독화된 식별자와 기계적인 구조로 유지보수가 사실상 불가능'
+        ]
+      },
+      right: {
+        title: 'REA 클린룸 재창작 (안전)',
+        icon: 'solar:shield-check-bold',
+        items: [
+          '바이너리에서는 순수 동작 사양(Specification)만 추출',
+          '에이전트가 최신 모던 언어(Rust, TS, Go)로 백지에서 재작성',
+          '완전한 독자적 표현물로 인정받는 합법적 상호운용성 보장'
+        ]
+      },
+      note: '아이디어와 동작은 자유롭게 분석하되, 표현은 100% 새롭게 창작하는 정통 역공학'
+    },
+    // 15. bullets
+    {
+      layout: 'bullets', chapter: 3,
+      bg: 'photo-1676181739859-08330dea8999', photo: 'Wesley Tingey',
+      eyebrow: '로컬 보안 및 프라이버시 설계',
+      title: '민감 데이터를 보호하는 4대 보안 원칙',
+      items: [
+        { icon: 'solar:lock-bold', text: '100% 로컬 분석: 분석 대상 바이너리나 소스코드가 외부 서버로 일절 전송되지 않음' },
+        { icon: 'solar:user-shield-bold', text: '승인 기반 환경 변경: npx rea-agents setup 실행 시 모든 변경 사항을 사전 고지·승인' },
+        { icon: 'solar:key-bold', text: '자격증명 자동 마스킹: 네트워크 및 환경변수 내 인증 토큰의 비인가 노출 차단' },
+        { icon: 'solar:shield-check-bold', text: 'Windows Job Object 격리: 하위 분석 프로세스의 폭주를 OS 레벨에서 통제', em: true }
+      ],
+      note: '기업의 소중한 지적 자산과 민감 코드를 로컬 머신 경계 내에서 철저히 격리합니다'
+    },
+    // 16. compare
+    {
+      layout: 'compare', chapter: 3,
+      bg: 'photo-1586165368502-1bad197a6461', photo: 'Hassan Pasha',
+      eyebrow: '기술적 한계와 현실적 제약',
+      title: 'REA의 현재 한계와 하이브리드 돌파구',
+      left: {
+        title: '현재 기술의 한계점',
+        icon: 'solar:danger-triangle-bold',
+        items: [
+          '상용 가상화 패커(Themida, VMProtect) 바이트코드 난독화',
+          'RTTI와 심볼이 전무한 거대 C++ 가상 함수 테이블 해석 난도',
+          '안티 디버깅과 하드웨어 보안 동글(Dongle) 연계 암호화'
+        ]
+      },
+      right: {
+        title: '전문가 하이브리드 협업',
+        icon: 'solar:key-minimalistic-square-bold',
+        items: [
+          'Frida 런타임 훅으로 복호화된 메모리 영역을 동적 덤프',
+          '전문 리버스 엔지니어의 핵심 단서 주입(Human-in-the-Loop)',
+          'LLM의 맥락 이해를 결합한 의미론적 심볼 가설 추론'
+        ]
+      },
+      note: 'REA는 전문가를 대체하는 것이 아니라, 수작업의 80%를 덜어주는 최고의 지능형 파트너입니다'
+    },
+    // 17. timeline
+    {
+      layout: 'timeline', chapter: 3,
+      bg: 'photo-1595524288414-a7fda0a12d0c', photo: 'Alek Kalinowski',
+      eyebrow: '도입 및 정착 로드맵',
+      title: 'npx setup부터 프로덕션 도입까지 3단계',
+      items: [
+        { time: 'STEP 01', label: '단 1줄의 설정', desc: 'npx rea-agents setup 실행으로<br>Claude Code·Cursor에 MCP 즉시 등록' },
+        { time: 'STEP 02', label: '자연어 질의 조사', desc: '원하는 앱과 기능을 자연어로 질문하여<br>디컴파일 증거와 동작 메커니즘 확인' },
+        { time: 'STEP 03', label: '클린룸 기능 완성', desc: '검증된 명세를 바탕으로 내 프로젝트에<br>동일한 고품질 기능을 무결점 구현', em: true }
+      ],
+      note: '누구나 5분 안에 자신의 에이전트에 세계 정상급 역공학 분석 능력을 부여할 수 있습니다'
+    },
+    // 18. closing
+    {
+      layout: 'closing', chapter: 3,
+      bg: 'photo-1519501025264-65ba15a82390', photo: 'Aleksandar Pasaric',
+      eyebrow: 'THE FUTURE OF SOFTWARE INTELLIGENCE',
+      title: '소프트웨어의 모든 벽을 허물고<br><em>새로운 혁신을 재창조하다</em>',
+      sub: 'One MCP for Reverse Engineering — morluto/rea와 함께 미지의 바이너리를 당신의 자산으로 만드십시오',
+      chips: ['morluto/rea', '170K+ GitHub Stars', 'One MCP Architecture', 'EvidenceLedger', 'Clean-Room Rebuild']
+    }
+  ]
+};
+
+/* ===================== 시네마틱 인터랙티브 렌더링 엔진 ===================== */
+const S = DECK.slides;
+let cur = 0, step = 0, maxStep = 0, bgFlip = false;
+const $ = id => document.getElementById(id);
+
+const head = (s, n) => (s.eyebrow ? `<div class="eyebrow" ${n(0)}>${s.eyebrow}</div>` : '') +
+  `<h2 class="title" ${n(0)}>${s.title}</h2>` +
+  (s.sub ? `<p class="sub" ${n(0)}>${s.sub}</p>` : '');
+
+const note = (s, n, idx) => s.note ? `<div class="note" ${n(idx)}>${s.note}</div>` : '';
+
+const LAYOUTS = {
+  cover: (s, n) => `<div class="cover">
+      ${s.eyebrow ? `<div class="chip" ${n(0)}>${s.eyebrow}</div>` : ''}
+      <h1 class="title" ${n(1)}>${s.title}</h1>
+      ${s.sub ? `<p class="sub" ${n(2)}>${s.sub}</p>` : ''}
+      ${s.meta ? `<div class="meta" ${n(3)}>${s.meta}</div>` : ''}</div>`,
+  bullets: (s, n) => head(s, n) + `<div class="bullets">${s.items.map((it, i) =>
+      `<div class="bullet${it.em ? ' em' : ''}" ${n(i + 1)}><span class="ico"><iconify-icon icon="${it.icon}"></iconify-icon></span>${it.text}</div>`).join('')}</div>` + note(s, n, s.items.length + 1),
+  stats: (s, n) => head(s, n) + `<div class="stats">${s.items.map((it, i) =>
+      `<div class="stat" ${n(i + 1)}><div class="v">${it.value}<small>${it.unit || ''}</small></div><div class="l">${it.label}</div></div>`).join('')}</div>` + note(s, n, s.items.length + 1),
+  flow: (s, n) => head(s, n) + `<div class="flow">${s.steps.map((it, i) =>
+      (i ? `<div class="arrow" ${n(i * 2)}></div>` : '') +
+      `<div class="step" ${n(i * 2 + 1)}><div class="dia"><span>${String(i + 1).padStart(2, '0')}</span></div><div class="lb">${it.label}</div>${it.desc ? `<div class="ds">${it.desc}</div>` : ''}</div>`).join('')}</div>` + note(s, n, s.steps.length * 2),
+  compare: (s, n) => head(s, n) + `<div class="compare">${[s.left, s.right].map((p, i) =>
+      `<div class="panel${i ? ' hi' : ''}" ${n(i + 1)}><h3><iconify-icon icon="${p.icon}"></iconify-icon>${p.title}</h3><ul>${p.items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>` + note(s, n, 3),
+  quote: (s, n) => (s.eyebrow ? `<div class="eyebrow" ${n(0)}>${s.eyebrow}</div>` : '') +
+      `<blockquote class="quote" ${n(1)}>${s.quote}</blockquote>${s.by ? `<div class="by" ${n(2)}>${s.by}</div>` : ''}`,
+  timeline: (s, n) => head(s, n) + `<div class="timeline">${s.items.map((it, i) =>
+      `<div class="tl-item${it.em ? ' em' : ''}" ${n(i + 1)}><div class="dot"></div><div class="t">${it.time}</div><div class="lb">${it.label}</div>${it.desc ? `<div class="ds">${it.desc}</div>` : ''}</div>`).join('')}</div>` + note(s, n, s.items.length + 1),
+  closing: (s, n) => `<div class="closing">${head(s, n)}
+      ${s.chips ? `<div class="chips" ${n(1)}>${s.chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}</div>`
+};
+
+const bgUrl = id => /^(https?:|data:|\.|\/)/.test(id) ? id : `https://images.unsplash.com/${id}?w=2560&q=88&auto=format&fit=crop`;
+const fallback = `radial-gradient(ellipse 60% 50% at 30% 30%,rgba(var(--ac-rgb),.5),transparent 70%),radial-gradient(ellipse 50% 60% at 75% 70%,rgba(110,80,255,.35),transparent 70%),linear-gradient(160deg,#0c1426,#05070c)`;
+
+function setBg(s) {
+  const show = bgFlip ? $('bgB') : $('bgA'), hide = bgFlip ? $('bgA') : $('bgB');
+  bgFlip = !bgFlip;
+  show.style.backgroundImage = (s.bg ? `url("${bgUrl(s.bg)}"),` : '') + fallback;
+  show.style.backgroundPosition = s.focus || 'center';
+  show.classList.remove('show'); void show.offsetWidth; show.classList.add('show');
+  hide.classList.remove('show');
+  $('credit').textContent = '';
+  if (s.bg && s.photo) {
+    const img = new Image();
+    img.onload = () => { if (S[cur] === s) $('credit').textContent = `Photo · ${s.photo} / Unsplash`; };
+    img.src = bgUrl(s.bg);
+  }
+}
+
+function renderTopbar() {
+  const s = S[cur], ch = s.chapter ?? 0;
+  const inCh = S.map((x, i) => [x, i]).filter(([x]) => (x.chapter ?? 0) === ch);
+  const pos = inCh.findIndex(([, i]) => i === cur) + 1;
+  $('topbar').innerHTML = `<div class="brand" data-slide="0" title="첫 페이지로 이동"><iconify-icon icon="${DECK.brand.icon}"></iconify-icon>${DECK.brand.name}</div>` +
+    DECK.chapters.map((c, i) => {
+      const firstSlideIdx = S.findIndex(x => (x.chapter ?? 0) === i);
+      const slideNum = firstSlideIdx >= 0 ? firstSlideIdx : 0;
+      return `<div class="tab${i === ch ? ' on' : i < ch ? ' done' : ''}" data-slide="${slideNum}" title="${c} (슬라이드 ${slideNum + 1} 이동)"><b>${String(i + 1).padStart(2, '0')}</b>${c}<span class="gauge"><i></i></span></div>`;
+    }).join('');
+  const g = $('topbar').querySelector('.tab.on .gauge i');
+  if (g) requestAnimationFrame(() => requestAnimationFrame(() => g.style.width = (pos / inCh.length * 100) + '%'));
+}
+
+function go(i, full) {
+  cur = Math.max(0, Math.min(S.length - 1, i));
+  const s = S[cur];
+  $('slide').innerHTML = LAYOUTS[s.layout](s, k => `data-s="${k}"`);
+  setBg(s); renderTopbar();
+  $('counter').textContent = `${cur + 1} / ${S.length}`;
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { }
+  const els = [...$('slide').querySelectorAll('[data-s]')];
+  maxStep = Math.max(0, ...els.map(e => +e.dataset.s));
+  const mode = s.reveal || DECK.reveal;
+  step = (full || mode === 'auto') ? maxStep : 0;
+  els.forEach(e => e.style.setProperty('--d', mode === 'auto' && !full ? (0.15 + e.dataset.s * 0.32) + 's' : '0s'));
+  requestAnimationFrame(() => requestAnimationFrame(showSteps));
+  [S[cur + 1], S[cur - 1]].forEach(n => { if (n && n.bg) new Image().src = bgUrl(n.bg); });
+}
+function showSteps() { $('slide').querySelectorAll('[data-s]').forEach(e => e.classList.toggle('on', +e.dataset.s <= step)); }
+function next() { if (step < maxStep) { step++; showSteps(); } else if (cur < S.length - 1) go(cur + 1); }
+function prev() { if (cur > 0) go(cur - 1, true); }
+
+function scale() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('stage').style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+}
+
+let buf = '', bufT;
+function jumpTo(v) { const n = parseInt(v, 10); if (n >= 1 && n <= S.length) go(n - 1, true); }
+function openModal() { $('jump-modal').classList.add('open'); const inp = $('jump-input'); inp.max = S.length; inp.value = ''; inp.focus(); }
+function closeModal() { $('jump-modal').classList.remove('open'); }
+$('jump-modal').querySelector('form').addEventListener('submit', e => { e.preventDefault(); jumpTo($('jump-input').value); closeModal(); });
+$('jump-modal').addEventListener('click', e => { if (e.target.id === 'jump-modal') closeModal(); });
+$('counter').addEventListener('click', openModal);
+$('prev').addEventListener('click', e => { e.stopPropagation(); prev(); });
+$('next').addEventListener('click', e => { e.stopPropagation(); next(); });
+
+// 상단 탑바 챕터 탭 및 브랜드 클릭 시 해당 슬라이드로 즉시 이동
+$('topbar').addEventListener('click', e => {
+  e.stopPropagation();
+  const target = e.target.closest('[data-slide]');
+  if (target && target.dataset.slide !== undefined) {
+    const idx = parseInt(target.dataset.slide, 10);
+    if (!isNaN(idx)) go(idx, true);
+  }
+});
+
+window.addEventListener('keydown', e => {
+  if ($('jump-modal').classList.contains('open')) { if (e.key === 'Escape') closeModal(); return; }
+  if (/^[0-9]$/.test(e.key)) {
+    buf += e.key; $('jump-num').textContent = buf; $('jump-toast').style.display = 'block';
+    clearTimeout(bufT); bufT = setTimeout(() => { jumpTo(buf); buf = ''; $('jump-toast').style.display = 'none'; }, 1200);
+    return;
+  }
+  if (e.key === 'Enter' && buf) { clearTimeout(bufT); jumpTo(buf); buf = ''; $('jump-toast').style.display = 'none'; return; }
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(S.length - 1, true);
+  else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); openModal(); }
+  else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+$('stage').addEventListener('click', e => { if (!e.target.closest('#nav,#jump-modal,#topbar')) next(); });
+let tx0 = null;
+addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { if (tx0 === null) return; const dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 50) dx < 0 ? next() : prev(); tx0 = null; });
+
+const hex = DECK.accent.replace('#', '');
+document.documentElement.style.setProperty('--ac', DECK.accent);
+document.documentElement.style.setProperty('--ac-rgb', [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)).join(','));
+addEventListener('resize', scale); scale();
+window.addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1));
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

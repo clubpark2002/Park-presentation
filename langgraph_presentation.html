@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangGraph 마스터클래스 — 기초부터 엔터프라이즈 고도화까지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#09090b;
+  --t:#f0f0f0;
+  --mu:#a1a1aa;
+  --c:#00d4ff;  /* Cyan: Tech / Routing */
+  --a:#f59e0b;  /* Amber: Node / Warning */
+  --e:#10b981;  /* Emerald: Success / Edge */
+  --p:#a78bfa;  /* Purple: State / AI */
+  --r:#f43f5e;  /* Rose: Loop / Alert */
+  --b:#3b82f6;  /* Blue: Enterprise / Cloud */
+}
+body{
+  background:var(--bg);
+  color:var(--t);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  overflow:hidden;
+  width:1920px;
+  height:1080px;
+  transform-origin:0 0;
+  word-break:keep-all;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:88px 88px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Typography */
+.t-hero{font-size:94px;font-weight:800;letter-spacing:-.034em;line-height:1.12}
+.t-xl{font-size:70px;font-weight:700;letter-spacing:-.026em;line-height:1.18}
+.t-lg{font-size:50px;font-weight:700;letter-spacing:-.020em;line-height:1.24}
+.t-md{font-size:36px;font-weight:600;line-height:1.32}
+.t-sm{font-size:25px;font-weight:500;line-height:1.45}
+.t-xs{font-size:19px;font-weight:400;color:var(--mu);line-height:1.55}
+
+/* Glow Text */
+.gc{color:#00d4ff;text-shadow:0 0 28px #00d4ff,0 0 56px rgba(0,212,255,.45)}
+.ga{color:#f59e0b;text-shadow:0 0 28px #f59e0b,0 0 56px rgba(245,158,11,.45)}
+.ge{color:#10b981;text-shadow:0 0 28px #10b981,0 0 56px rgba(16,185,129,.45)}
+.gp{color:#a78bfa;text-shadow:0 0 28px #a78bfa,0 0 56px rgba(167,139,250,.45)}
+.gr{color:#f43f5e;text-shadow:0 0 28px #f43f5e,0 0 56px rgba(244,63,94,.45)}
+.gb{color:#3b82f6;text-shadow:0 0 28px #3b82f6,0 0 56px rgba(59,130,246,.45)}
+
+/* Glass Cards */
+.glass{
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:24px;
+  box-shadow:0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.glass-c{
+  background:rgba(0,212,255,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(0,212,255,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(0,212,255,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.glass-a{
+  background:rgba(245,158,11,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(245,158,11,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(245,158,11,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.glass-e{
+  background:rgba(16,185,129,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(16,185,129,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(16,185,129,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.glass-p{
+  background:rgba(167,139,250,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(167,139,250,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(167,139,250,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.glass-r{
+  background:rgba(244,63,94,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(244,63,94,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(244,63,94,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.glass-b{
+  background:rgba(59,130,246,.07);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(59,130,246,.28);
+  border-radius:24px;
+  box-shadow:0 0 48px rgba(59,130,246,.12),0 8px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+/* Animations */
+[data-step]{
+  opacity:0;
+  transform:translateY(20px);
+  transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);
+}
+[data-step].revealed{opacity:1;transform:translateY(0)}
+[data-step="2"].revealed{transition-delay:.06s}
+[data-step="3"].revealed{transition-delay:.12s}
+[data-step="4"].revealed{transition-delay:.18s}
+[data-step="5"].revealed{transition-delay:.24s}
+
+/* Layout Elements */
+#blobs{position:fixed;inset:0;z-index:0;pointer-events:none}
+#slide{position:relative;z-index:1;width:1920px;height:1080px;display:flex;align-items:center;justify-content:center}
+#nav{position:fixed;bottom:24px;right:48px;z-index:100;display:flex;align-items:center;gap:12px;user-select:none}
+#nav .nav-btn{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.2);
+  color:var(--t);
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:20px;
+  transition:all .2s ease;
+}
+#nav .nav-btn:hover{
+  background:rgba(0,212,255,.2);
+  border-color:var(--c);
+  color:var(--c);
+  transform:scale(1.06);
+}
+#nav span{
+  color:var(--mu);
+  font-size:18px;
+  font-weight:600;
+  min-width:84px;
+  text-align:center;
+  cursor:pointer;
+  padding:4px 8px;
+  border-radius:8px;
+  transition:all .2s ease;
+}
+#nav span:hover{
+  background:rgba(255,255,255,.1);
+  color:var(--c);
+}
+#page-input{
+  width:50px;
+  background:rgba(0,0,0,.6);
+  border:1px solid var(--c);
+  border-radius:8px;
+  color:var(--c);
+  font-size:18px;
+  font-weight:700;
+  text-align:center;
+  outline:none;
+  padding:2px 4px;
+}
+
+/* Quick Jump Toast Indicator */
+#jump-indicator{
+  position:fixed;
+  top:36px;
+  right:48px;
+  z-index:200;
+  background:rgba(19,27,49,.92);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--c);
+  box-shadow:0 0 30px rgba(0,212,255,.35);
+  border-radius:14px;
+  padding:12px 24px;
+  display:none;
+  align-items:center;
+  gap:12px;
+  font-size:18px;
+  font-weight:600;
+  color:var(--t);
+  animation:popIn .2s cubic-bezier(.16,1,.3,1);
+}
+#jump-indicator span{color:var(--c);font-weight:800;font-size:22px}
+@keyframes popIn{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Jump Modal */
+#jump-modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(12px);
+  z-index:300;
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+#jump-modal{
+  background:rgba(20,28,50,.95);
+  border:1px solid rgba(0,212,255,.4);
+  box-shadow:0 16px 60px rgba(0,0,0,.8),0 0 50px rgba(0,212,255,.2);
+  border-radius:24px;
+  padding:36px 44px;
+  text-align:center;
+  width:420px;
+}
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 20px;
+  border-radius:100px;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+.badge-c{background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.35);color:var(--c)}
+.badge-p{background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);color:var(--p)}
+.badge-e{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--e)}
+.badge-a{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:var(--a)}
+.badge-b{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:var(--b)}
+
+.tag{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:600;
+  background:rgba(255,255,255,.1);
+}
+code{
+  font-family:monospace;
+  background:rgba(0,0,0,.35);
+  padding:2px 6px;
+  border-radius:6px;
+  color:var(--c);
+  font-size:0.92em;
+}
+</style>
+</head>
+<body>
+
+<div id="blobs">
+  <div style="position:absolute;width:950px;height:950px;top:-280px;left:-200px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,.07) 0%,transparent 70%)"></div>
+  <div style="position:absolute;width:850px;height:850px;bottom:-200px;right:40px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.06) 0%,transparent 70%)"></div>
+  <div style="position:absolute;width:700px;height:700px;top:250px;right:-180px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.05) 0%,transparent 70%)"></div>
+</div>
+
+<div id="slide"></div>
+
+<!-- Quick Jump Toast -->
+<div id="jump-indicator">
+  <iconify-icon icon="solar:round-alt-arrow-right-bold" style="color:var(--c);font-size:24px"></iconify-icon>
+  <span>Go to Page : </span>
+  <span id="jump-number">14</span>
+  <span style="font-size:14px;color:var(--mu);margin-left:8px">(Enter 또는 자동 이동)</span>
+</div>
+
+<!-- Quick Jump Modal -->
+<div id="jump-modal-overlay">
+  <div id="jump-modal">
+    <div style="font-size:24px;font-weight:700;margin-bottom:8px;color:var(--c);display:flex;align-items:center;justify-content:center;gap:8px">
+      <iconify-icon icon="solar:routing-2-bold"></iconify-icon> 페이지 바로 이동
+    </div>
+    <p style="font-size:15px;color:var(--mu);margin-bottom:24px">이동할 페이지 번호를 입력하세요 (1 ~ 28)</p>
+    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:24px">
+      <input type="number" id="modal-page-input" min="1" max="28" placeholder="예: 14" style="width:140px;background:rgba(0,0,0,.5);border:2px solid var(--c);border-radius:14px;color:var(--t);font-size:28px;font-weight:800;text-align:center;padding:10px;outline:none">
+      <span style="font-size:22px;color:var(--mu)">/ 28</span>
+    </div>
+    <div style="display:flex;justify-content:center;gap:14px">
+      <button id="modal-jump-cancel" style="padding:10px 24px;border-radius:12px;background:rgba(255,255,255,.1);border:none;color:var(--t);font-size:16px;cursor:pointer;font-weight:600">취소 (ESC)</button>
+      <button id="modal-jump-btn" style="padding:10px 28px;border-radius:12px;background:linear-gradient(135deg,var(--c),var(--p));border:none;color:#000;font-size:16px;cursor:pointer;font-weight:700">이동 (Enter)</button>
+    </div>
+  </div>
+</div>
+
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" title="이전 (← / Backspace)">
+    <iconify-icon icon="solar:alt-arrow-left-bold"></iconify-icon>
+  </button>
+  <span id="counter" title="클릭하여 페이지 직접 입력 / 단축키: 숫자 입력 or G">1 / 28</span>
+  <button class="nav-btn" id="btn-next" title="다음 (→ / Space / Click)">
+    <iconify-icon icon="solar:alt-arrow-right-bold"></iconify-icon>
+  </button>
+</div>
+<div id="progress"></div>
+
+<script>
+const slides = [
+
+// ── 01. 타이틀 ──
+{n:2, html:`
+<div style="text-align:center;width:1500px">
+  <div class="badge badge-c">
+    <iconify-icon icon="solar:graph-bold"></iconify-icon> ENTERPRISE AGENT MASTERCLASS
+  </div>
+  <h1 class="t-hero">LangGraph <span class="gc">완벽 마스터클래스</span></h1>
+  <p data-step="1" class="t-md" style="color:var(--mu);margin-top:30px">
+    기초 메커니즘부터 <span class="gp">엔터프라이즈 심화·고도화 및 실전 아키텍처</span>까지
+  </p>
+  <div data-step="2" style="margin-top:50px;display:flex;justify-content:center;gap:20px">
+    <div class="glass" style="padding:16px 28px;display:flex;align-items:center;gap:10px">
+      <iconify-icon icon="solar:refresh-circle-bold" style="font-size:26px;color:var(--c)"></iconify-icon>
+      <span class="t-xs" style="color:var(--t)">순환 루프 & 자가 수정</span>
+    </div>
+    <div class="glass" style="padding:16px 28px;display:flex;align-items:center;gap:10px">
+      <iconify-icon icon="solar:diskette-bold" style="font-size:26px;color:var(--p)"></iconify-icon>
+      <span class="t-xs" style="color:var(--t)">영속성 & 타임머신</span>
+    </div>
+    <div class="glass" style="padding:16px 28px;display:flex;align-items:center;gap:10px">
+      <iconify-icon icon="solar:user-hand-up-bold" style="font-size:26px;color:var(--a)"></iconify-icon>
+      <span class="t-xs" style="color:var(--t)">Human-in-the-loop</span>
+    </div>
+    <div class="glass" style="padding:16px 28px;display:flex;align-items:center;gap:10px">
+      <iconify-icon icon="solar:cloud-bold" style="font-size:26px;color:var(--b)"></iconify-icon>
+      <span class="t-xs" style="color:var(--t)">엔터프라이즈 플랫폼</span>
+    </div>
+  </div>
+</div>`},
+
+// ── 02. 패러다임 전환: 단순 LLM vs 에이전트 ──
+{n:3, html:`
+<div style="width:1480px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-a"><iconify-icon icon="solar:question-circle-bold"></iconify-icon> PARADIGM SHIFT</div>
+    <h2 class="t-lg">단순 LLM(Chat) vs <span class="ga">AI 에이전트(Agent)</span></h2>
+    <p class="t-xs" style="margin-top:10px">단순 질의응답을 넘어, 목표를 달성할 때까지 자율적으로 실행하는 시스템</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+    <div data-step="1" class="glass" style="padding:44px 40px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <iconify-icon icon="solar:chat-round-line-bold" style="font-size:38px;color:var(--mu)"></iconify-icon>
+        <div>
+          <div class="t-md" style="color:var(--mu)">단순 LLM (일회성 Q&A)</div>
+          <div class="t-xs">단방향 요청 & 응답</div>
+        </div>
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:24px">
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:close-circle-bold" style="color:var(--r);font-size:26px"></iconify-icon>
+          <span>실행 중 오류 발생 시 스스로 수정 불가</span>
+        </li>
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:close-circle-bold" style="color:var(--r);font-size:26px"></iconify-icon>
+          <span>외부 툴(DB, API) 호출 결과를 관찰 후 재판단 한계</span>
+        </li>
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:close-circle-bold" style="color:var(--r);font-size:26px"></iconify-icon>
+          <span>복잡한 비즈니스 프로세스(장기 업무) 관리 불가</span>
+        </li>
+      </ul>
+    </div>
+    <div data-step="2" class="glass-c" style="padding:44px 40px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <iconify-icon icon="solar:cpu-bolt-bold" style="font-size:38px;color:var(--c)"></iconify-icon>
+        <div>
+          <div class="t-md gc">AI 에이전트 (자율 실행형)</div>
+          <div class="t-xs">목표 달성 시까지 자율 루프</div>
+        </div>
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:24px">
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:check-circle-bold" style="color:var(--e);font-size:26px"></iconify-icon>
+          <span>스스로 계획을 세우고 도구를 순차 호출</span>
+        </li>
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:check-circle-bold" style="color:var(--e);font-size:26px"></iconify-icon>
+          <span>실행 결과 관찰(Observation) 후 스스로 수정(Correction)</span>
+        </li>
+        <li style="display:flex;gap:12px;align-items:center" class="t-sm">
+          <iconify-icon icon="solar:check-circle-bold" style="color:var(--e);font-size:26px"></iconify-icon>
+          <span>완전한 결과물이 나올 때까지 <strong class="gc">반복 루프</strong> 수행</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div data-step="3" class="glass-p" style="margin-top:24px;padding:16px 28px;text-align:center">
+    <span class="t-sm gp">💡 에이전트의 본질 = 목표를 달성할 때까지 실행·검증·수정하는 <strong>"반복(Loop)과 정밀한 상태 제어"</strong></span>
+  </div>
+</div>`},
+
+// ── 03. 등장 배경: LangChain(LCEL)의 한계와 새로운 요구 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:alt-arrow-right-line-duotone"></iconify-icon> THE EVOLUTION</div>
+    <h2 class="t-lg">LangChain(LCEL)의 한계와 <span class="gp">LangGraph의 탄생</span></h2>
+    <p class="t-xs" style="margin-top:10px">직선형 파이프라인(DAG)의 구조적 한계를 극복하기 위한 패러다임 진화</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center">
+    <div data-step="1" class="glass" style="padding:40px">
+      <div class="t-md" style="color:var(--mu);margin-bottom:16px">기존 LangChain (LCEL: DAG)</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:16px;background:rgba(0,0,0,.3);border-radius:14px;margin-bottom:20px">
+        <span class="tag">Input</span> <span style="color:var(--c)">➔</span>
+        <span class="tag">Prompt</span> <span style="color:var(--c)">➔</span>
+        <span class="tag">LLM</span> <span style="color:var(--c)">➔</span>
+        <span class="tag">Output</span>
+      </div>
+      <div class="t-sm" style="color:var(--r);font-weight:600;margin-bottom:10px">⚠️ 비순환 방향 그래프 (DAG) 의 벽</div>
+      <p class="t-xs">
+        · 한번 지난 단계로 되돌아오는 루프(Loop) 구현 불가<br>
+        · LLM이 코드를 틀렸을 때 스스로 다시 고치기 어려움<br>
+        · 에이전트 간 핑퐁 대화 및 복합 워크플로우 제어 한계
+      </p>
+    </div>
+    <div data-step="2" class="glass-c" style="padding:40px">
+      <div class="t-md gc" style="margin-bottom:16px">LangGraph의 혁신 (Cyclic Graph)</div>
+      <div style="display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.3);border-radius:14px;margin-bottom:20px;position:relative">
+        <span class="tag" style="background:var(--c);color:#000">코드 작성</span>
+        <span style="color:var(--c);margin:0 8px">➔</span>
+        <span class="tag" style="background:var(--a);color:#000">테스트 실행</span>
+        <span style="color:var(--c);margin:0 8px">➔</span>
+        <span class="tag" style="background:var(--e);color:#000">검증</span>
+        <div style="position:absolute;bottom:3px;right:40px;font-size:12px;color:var(--r)">실패 시 ↺ 재시도 루프!</div>
+      </div>
+      <div class="t-sm gc" style="font-weight:600;margin-bottom:10px">✨ 완전한 제어권 제공</div>
+      <p class="t-xs" style="color:var(--t)">
+        · <strong>순환(Cycles/Loops)</strong> 완벽 지원<br>
+        · <strong>전역 상태(Shared State)</strong>를 통한 메모리 보존<br>
+        · 개발자가 모든 분기점과 흐름을 코드로 100% 통제
+      </p>
+    </div>
+  </div>
+  <div data-step="3" style="text-align:center;margin-top:30px">
+    <p class="t-sm" style="color:var(--mu)">➡️ "복잡한 엔터프라이즈 에이전트를 프로덕션 레벨로 만들기 위한 프레임워크 = <strong>LangGraph</strong>"</p>
+  </div>
+</div>`},
+
+// ── 04. LangGraph 핵심 정의 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:44px">
+    <div class="badge badge-c"><iconify-icon icon="solar:atom-bold"></iconify-icon> CORE DEFINITION</div>
+    <h2 class="t-lg"><span class="gc">LangGraph</span>란 무엇인가?</h2>
+    <p class="t-xs" style="margin-top:10px">상태 기반(Stateful) 순환 멀티 에이전트 오케스트레이션 프레임워크</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-c" style="padding:40px 32px">
+      <iconify-icon icon="solar:refresh-square-bold" style="font-size:48px;color:var(--c);margin-bottom:16px;display:block"></iconify-icon>
+      <div class="t-md gc" style="margin-bottom:12px">1. Cyclic Graph</div>
+      <div class="t-sm" style="margin-bottom:10px">순환 가능한 그래프 구조</div>
+      <p class="t-xs">
+        시작과 끝이 정해진 직선이 아니라, 조건에 따라 얼마환 반복하고 점프할 수 있는 진정한 그래프 런타임을 제공합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-p" style="padding:40px 32px">
+      <iconify-icon icon="solar:layers-minimalistic-bold" style="font-size:48px;color:var(--p);margin-bottom:16px;display:block"></iconify-icon>
+      <div class="t-md gp" style="margin-bottom:12px">2. Shared State</div>
+      <div class="t-sm" style="margin-bottom:10px">타입 안전 중앙 상태</div>
+      <p class="t-xs">
+        각 단계(Node)가 중앙 화이트보드(State)를 읽고 쓰며, Reducer를 통해 데이터 유실 없이 안전하게 상태를 누적합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:40px 32px">
+      <iconify-icon icon="solar:shield-check-bold" style="font-size:48px;color:var(--e);margin-bottom:16px;display:block"></iconify-icon>
+      <div class="t-md ge" style="margin-bottom:12px">3. Enterprise Control</div>
+      <div class="t-sm" style="margin-bottom:10px">강력한 통제권 & 내장 기능</div>
+      <p class="t-xs">
+        체크포인팅, 타임머신 디버깅, Human-in-the-loop, 실시간 스트리밍이 프레임워크 코어에 완벽히 내장되어 있습니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 05. 직관적 일상 비유: 스마트 회의실 ──
+{n:4, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-a"><iconify-icon icon="solar:lightbulb-bolt-bold"></iconify-icon> INTUITION</div>
+    <h2 class="t-lg">LangGraph를 일상으로 비유하자면?</h2>
+    <p class="t-xs" style="margin-top:10px">"전문가들이 화이트보드를 보며 협업하는 스마트 회의실"</p>
+  </div>
+  <div class="glass" style="padding:40px">
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center">
+      <div>
+        <div data-step="1" style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <span class="badge-c tag">화이트보드 (State)</span>
+            <span class="t-sm" style="font-weight:700">모두가 보는 중앙 메모판</span>
+          </div>
+          <p class="t-xs">질문, 검색 결과, 작성 중인 초안, 테스트 에러 로그가 실시간으로 기록되는 공유 상태입니다.</p>
+        </div>
+        <div data-step="2" style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <span class="badge-a tag">팀원들 (Nodes)</span>
+            <span class="t-sm" style="font-weight:700">각자의 전문 영역을 수행하는 담당자</span>
+          </div>
+          <p class="t-xs">리서처(검색), 기획자(설계), 코더(작성), 검수관(체커)이 각자의 순서에 맞춰 투입됩니다.</p>
+        </div>
+        <div data-step="3">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <span class="badge-e tag">진행 규칙 (Edges)</span>
+            <span class="t-sm" style="font-weight:700">다음 순서를 결정하는 프로토콜</span>
+          </div>
+          <p class="t-xs">"검수에서 통과하지 못하면 ➔ 다시 작성자에게 돌려보내고, 완벽하면 ➔ 최종 배포한다!"</p>
+        </div>
+      </div>
+      <div data-step="4" class="glass-p" style="padding:32px;text-align:center;border-radius:20px">
+        <iconify-icon icon="solar:presentation-graph-bold" style="font-size:64px;color:var(--p);margin-bottom:14px;display:block"></iconify-icon>
+        <div class="t-md gp">스마트 오피스 시스템</div>
+        <div class="t-xs" style="margin-top:10px;color:var(--t)">
+          규칙대로 일하고, 막히면 되돌아가고, 필요하면 팀장(사람)의 컨펌을 받는 완벽한 팀플레이!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 06. 핵심 개념 1: 노드(Nodes) ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-a"><iconify-icon icon="solar:box-bold"></iconify-icon> CORE CONCEPT 1</div>
+    <h2 class="t-lg">1. 노드(Nodes) : <span class="ga">실제 일을 하는 작업자</span></h2>
+    <p class="t-xs" style="margin-top:10px">현재 State를 입력받아 작업을 수행하고, 변경된 State를 반환하는 단위 함수</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:center">
+    <div class="glass-a" style="padding:36px">
+      <iconify-icon icon="solar:cpu-bold" style="font-size:44px;color:var(--a);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md ga" style="margin-bottom:14px">노드의 원리와 역할</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        State를 인자로 받아 로직을 처리하고, <strong>전역 State에 업데이트할 dict</strong>를 반환합니다.
+      </p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px" class="t-xs">
+        <li>🔹 <strong>LLM Node</strong> : 프롬프트 조립 및 언어모델 추론</li>
+        <li>🔹 <strong>Tool Node</strong> : 웹 검색, SQL 실행, 사내 API 호출</li>
+        <li>🔹 <strong>Transform Node</strong> : 텍스트 파싱, JSON 정제, 포맷팅</li>
+      </ul>
+    </div>
+    <div data-step="1" class="glass" style="padding:28px 32px;background:rgba(0,0,0,.5);font-family:monospace">
+      <div style="color:var(--mu);font-size:14px;margin-bottom:10px">// 노드 정의 예시 (Python)</div>
+      <pre style="font-size:17px;line-height:1.55;color:#e2dcd0">
+<span style="color:var(--p)">def</span> <span style="color:var(--c)">researcher_node</span>(state: AgentState):
+    <span style="color:var(--mu)"># 1. 상태에서 사용자 질문 읽기</span>
+    query = state[<span style="color:var(--e)">"user_query"</span>]
+    
+    <span style="color:var(--mu)"># 2. 외부 도구 실행</span>
+    results = search_engine.search(query)
+    
+    <span style="color:var(--mu)"># 3. 변경할 상태만 반환 (전역 State에 병합)</span>
+    <span style="color:var(--p)">return</span> {<span style="color:var(--e)">"search_results"</span>: results}
+      </pre>
+      <div data-step="2" style="margin-top:14px;padding:10px 14px;background:rgba(245,158,11,.15);border-radius:10px;color:var(--a);font-size:14px">
+        💡 노드가 반환한 키/값만 전역 State에 안전하게 병합(Merge)됩니다!
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 07. 핵심 개념 2: 엣지(Edges) & 조건부 분기 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-e"><iconify-icon icon="solar:routing-bold"></iconify-icon> CORE CONCEPT 2</div>
+    <h2 class="t-lg">2. 엣지(Edges) : <span class="ge">흐름과 판단의 길잡이</span></h2>
+    <p class="t-xs" style="margin-top:10px">노드와 노드를 연결하고, 상황에 맞춰 어디로 갈지 결정하는 경로 메커니즘</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+    <div data-step="1" class="glass" style="padding:36px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <iconify-icon icon="solar:arrow-right-line-duotone" style="font-size:32px;color:var(--c)"></iconify-icon>
+        <div class="t-md">일반 엣지 (Normal Edge)</div>
+      </div>
+      <p class="t-sm" style="color:var(--mu);margin-bottom:20px">"A 노드가 끝나면 무조건 B 노드로 이동"</p>
+      <div style="padding:16px;background:rgba(0,0,0,.4);border-radius:12px;font-family:monospace;font-size:16px">
+        workflow.add_edge(<span style="color:var(--c)">"search"</span>, <span style="color:var(--p)">"writer"</span>)
+      </div>
+      <div class="t-xs" style="margin-top:16px">정해진 고정 순서를 직관적으로 연결할 때 사용합니다.</div>
+    </div>
+    <div data-step="2" class="glass-e" style="padding:36px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <iconify-icon icon="solar:signpost-bold" style="font-size:32px;color:var(--e)"></iconify-icon>
+        <div class="t-md ge">조건부 엣지 (Conditional Edge)</div>
+      </div>
+      <p class="t-sm" style="margin-bottom:20px">"State를 보고 다음 목적지를 동적으로 결정"</p>
+      <div style="padding:16px;background:rgba(0,0,0,.4);border-radius:12px;font-family:monospace;font-size:16px">
+        workflow.add_conditional_edges(<br>
+        &nbsp;&nbsp;<span style="color:var(--a)">"evaluator"</span>,<br>
+        &nbsp;&nbsp;router_function,<br>
+        &nbsp;&nbsp;{<span style="color:var(--e)">"pass"</span>: END, <span style="color:var(--r)">"retry"</span>: <span style="color:var(--p)">"writer"</span>}<br>
+        )
+      </div>
+      <div class="t-xs" style="margin-top:16px">에이전트가 <strong>반복할지, 종료할지, 다른 전문가를 부를지</strong>를 결정하는 핵심!</div>
+    </div>
+  </div>
+</div>`},
+
+// ── 08. 핵심 개념 3: 상태(State)와 Reducer ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:database-bold"></iconify-icon> CORE CONCEPT 3</div>
+    <h2 class="t-lg">3. 상태(State) & <span class="gp">리듀서(Reducer)</span></h2>
+    <p class="t-xs" style="margin-top:10px">모든 노드가 공유하며 읽고 업데이트하는 타입 안전 데이터 스키마</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:center">
+    <div data-step="1" class="glass-p" style="padding:36px">
+      <iconify-icon icon="solar:notes-bold" style="font-size:44px;color:var(--p);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md gp" style="margin-bottom:14px">State의 핵심: Reducer</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        단순 덮어쓰기뿐 아니라, <strong>메시지 누적(Append)</strong>이나 커스텀 병합 연산을 지원합니다.
+      </p>
+      <div class="glass" style="padding:14px 18px;border-radius:12px">
+        <span class="t-xs" style="color:var(--t)">
+          <code>Annotated[list, add_messages]</code> 형태로 선언하면, 각 노드가 보낸 새 메시지가 자동으로 대화 히스토리에 누적됩니다.
+        </span>
+      </div>
+    </div>
+    <div data-step="2" class="glass" style="padding:28px 32px;background:rgba(0,0,0,.5);font-family:monospace">
+      <div style="color:var(--mu);font-size:14px;margin-bottom:10px">// TypedDict State 정의</div>
+      <pre style="font-size:17px;line-height:1.55;color:#e2dcd0">
+<span style="color:var(--p)">from</span> typing <span style="color:var(--p)">import</span> TypedDict, Annotated
+<span style="color:var(--p)">from</span> langgraph.graph.message <span style="color:var(--p)">import</span> add_messages
+
+<span style="color:var(--p)">class</span> <span style="color:var(--c)">EnterpriseAgentState</span>(TypedDict):
+    <span style="color:var(--mu)"># 메시지 누적 리듀서 적용</span>
+    messages: Annotated[list, add_messages]
+    
+    <span style="color:var(--mu)"># 비즈니스 도메인 데이터</span>
+    documents: list[str]
+    is_approved: bool
+    retry_count: int
+      </pre>
+      <div data-step="3" style="margin-top:14px;padding:10px 14px;background:rgba(167,139,250,.15);border-radius:10px;color:var(--p);font-size:14px">
+        ✨ 엄격한 타입 체킹으로 대규모 팀 협업에서도 런타임 데이터 불일치 제로!
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 09. 순환 루프: Self-Correction(자가 수정) ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:restart-bold"></iconify-icon> CORE MECHANISM</div>
+    <h2 class="t-lg">자가 수정 루프 <span class="gc">(Self-Correction Loop)</span></h2>
+    <p class="t-xs" style="margin-top:10px">실행 결과를 스스로 평가하고, 기준에 미달하면 피드백을 반영해 재시도</p>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:36px">
+    <div class="glass-c" style="padding:28px 24px;text-align:center;width:220px">
+      <iconify-icon icon="solar:code-file-bold" style="font-size:36px;color:var(--c);margin-bottom:10px"></iconify-icon>
+      <div class="t-sm gc">1. 코드 생성</div>
+      <div class="t-xs">Generator</div>
+    </div>
+    <div data-step="1" style="font-size:28px;color:var(--c)">➔</div>
+    <div data-step="1" class="glass-a" style="padding:28px 24px;text-align:center;width:220px">
+      <iconify-icon icon="solar:play-circle-bold" style="font-size:36px;color:var(--a);margin-bottom:10px"></iconify-icon>
+      <div class="t-sm ga">2. 테스트 실행</div>
+      <div class="t-xs">Executor</div>
+    </div>
+    <div data-step="2" style="font-size:28px;color:var(--a)">➔</div>
+    <div data-step="2" class="glass-p" style="padding:28px 24px;text-align:center;width:220px">
+      <iconify-icon icon="solar:checklist-minimalistic-bold" style="font-size:36px;color:var(--p);margin-bottom:10px"></iconify-icon>
+      <div class="t-sm gp">3. 품질 검증</div>
+      <div class="t-xs">Evaluator</div>
+    </div>
+    <div data-step="3" style="font-size:28px;color:var(--e)">➔</div>
+    <div data-step="3" class="glass-e" style="padding:28px 24px;text-align:center;width:220px">
+      <iconify-icon icon="solar:check-read-bold" style="font-size:36px;color:var(--e);margin-bottom:10px"></iconify-icon>
+      <div class="t-sm ge">4. 최종 배포</div>
+      <div class="t-xs">END</div>
+    </div>
+  </div>
+  <div data-step="2" class="glass-r" style="padding:22px 32px;text-align:center;display:flex;align-items:center;justify-content:center;gap:18px">
+    <iconify-icon icon="solar:refresh-circle-bold" style="font-size:32px;color:var(--r)"></iconify-icon>
+    <div class="t-sm" style="color:var(--t)">
+      <strong>검증 실패 시?</strong> ➔ 테스트 오류 로그를 State에 담아 <span class="gr">1번 생성 노드로 피드백 루프 전송 (Loop)!</span>
+    </div>
+  </div>
+</div>`},
+
+// ── 10. 스트리밍 아키텍처: 실시간 반응형 UX ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:transmission-bold"></iconify-icon> STREAMING MODES</div>
+    <h2 class="t-lg">LangGraph <span class="gc">실시간 스트리밍 아키텍처</span></h2>
+    <p class="t-xs" style="margin-top:10px">장시간 실행되는 복잡한 에이전트의 내부 상태를 프론트엔드에 실시간 전달</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">1. values 모드</div>
+      <div class="t-sm" style="margin-bottom:10px">전체 상태 스냅샷</div>
+      <p class="t-xs">
+        노드가 완료될 때마다 <strong>전체 State의 최신 복사본</strong>을 스트리밍하여 UI의 대시보드나 상태 창을 즉시 동기화합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-p" style="padding:36px 30px">
+      <div class="t-md gp" style="margin-bottom:12px">2. updates 모드</div>
+      <div class="t-sm" style="margin-bottom:10px">노드별 변경점(Diff)</div>
+      <p class="t-xs">
+        방금 실행을 마친 <strong>특정 노드가 업데이트한 증분 데이터</strong>만 실시간으로 전달하여 네트워크 대역폭을 최적화합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. messages (토큰)</div>
+      <div class="t-sm" style="margin-bottom:10px">LLM 토큰 실시간 타이핑</div>
+      <p class="t-xs">
+        LLM이 텍스트를 생성하는 순간순간의 <strong>개별 토큰과 툴 호출 이벤트</strong>를 ChatGPT처럼 실시간 타이핑 효과로 스트리밍합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 11. 심화 1: 영속성(Persistence) & Checkpointing ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:diskette-bold"></iconify-icon> DEEP DIVE 1 : PERSISTENCE</div>
+    <h2 class="t-lg">체크포인팅(Checkpointing) & <span class="gp">상태 영속화</span></h2>
+    <p class="t-xs" style="margin-top:10px">모든 노드 실행 전후의 스냅샷을 DB에 자동 저장하여 장애 복구와 장기 세션 유지</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass" style="padding:36px 30px">
+      <iconify-icon icon="solar:database-bold" style="font-size:44px;color:var(--c);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md gc" style="margin-bottom:12px">다양한 Checkpointer</div>
+      <p class="t-xs">
+        · <code>MemorySaver</code> : 개발/테스트용 인메모리<br>
+        · <code>SqliteSaver</code> : 단일 서버 로컬 파일 저장<br>
+        · <code>PostgresSaver</code> : 엔터프라이즈 분산 프로덕션 DB
+      </p>
+    </div>
+    <div data-step="2" class="glass-p" style="padding:36px 30px">
+      <iconify-icon icon="solar:server-bold" style="font-size:44px;color:var(--p);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md gp" style="margin-bottom:12px">Crash Recovery (장애 복구)</div>
+      <p class="t-xs">
+        서버가 갑자기 재부팅되거나 네트워크가 끊겨도, <strong>마지막으로 성공했던 체크포인트 시점</strong>부터 무손실로 자동 재개됩니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <iconify-icon icon="solar:users-group-two-rounded-bold" style="font-size:44px;color:var(--e);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md ge" style="margin-bottom:12px">Thread 단위 멀티 세션</div>
+      <p class="t-xs">
+        각 사용자/업무마다 고유한 <code>thread_id</code>를 부여하여, 수천 명의 동시 사용자가 독립된 대화 맥락과 작업 상태를 안전하게 격리 유지합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 12. 심화 2: 타임머신(Time-Travel) & State Forking ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:history-bold"></iconify-icon> DEEP DIVE 2 : TIME-TRAVEL</div>
+    <h2 class="t-lg">Time-Travel & <span class="gp">상태 분기(Forking)</span></h2>
+    <p class="t-xs" style="margin-top:10px">과거 시점의 상태를 그대로 열람하고, 내용을 수정해 다른 경로로 재실행</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+    <div data-step="1" class="glass-p" style="padding:36px">
+      <div class="t-md gp" style="margin-bottom:14px">과거 상태 탐색 (get_state_history)</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        특정 <code>thread_id</code>에서 발생한 모든 노드의 실행 전후 스냅샷 히스토리를 시간 순서대로 역추적할 수 있습니다.
+      </p>
+      <div class="t-xs">
+        "3단계 전에서 LLM이 어떤 잘못된 파라미터를 생성했는가?"를 한눈에 파악하는 궁극의 디버깅 도구입니다.
+      </div>
+    </div>
+    <div data-step="2" class="glass-c" style="padding:36px">
+      <div class="t-md gc" style="margin-bottom:14px">상태 수정 & 포킹 (update_state)</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        과거 특정 시점의 State를 선택한 뒤, 사람이 값을 직접 수정하고 <strong>새로운 분기(Fork)</strong>로 재실행할 수 있습니다.
+      </p>
+      <div class="t-xs" style="color:var(--t)">
+        프롬프트 A vs 프롬프트 B를 동일한 과거 상태에서 출발시켜 어떤 결과가 더 나은지 A/B 테스트하는 데 매우 유용합니다.
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 13. 심화 3: Human-in-the-loop 고도화 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-a"><iconify-icon icon="solar:user-hand-up-bold"></iconify-icon> DEEP DIVE 3 : HUMAN CONTROL</div>
+    <h2 class="t-lg">Human-in-the-loop <span class="ga">엔터프라이즈 통제권</span></h2>
+    <p class="t-xs" style="margin-top:10px">치명적인 작업 전 브레이크포인트(Breakpoint)를 걸람 사람이 검토·승인·수정</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center">
+    <div class="glass-a" style="padding:36px">
+      <div class="t-md ga" style="margin-bottom:16px">동적 브레이크포인트 (interrupt_before / after)</div>
+      <p class="t-sm" style="margin-bottom:20px">
+        결제, 이메일 발송, DB 삭제 등 고위험 노드 실행 직전에 그래프를 <strong>일시정지(Pause)</strong> 시킵니다.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:12px" class="t-xs">
+        <div style="display:flex;gap:10px;align-items:center">
+          <iconify-icon icon="solar:check-circle-bold" style="color:var(--e);font-size:22px"></iconify-icon>
+          <span><strong>승인 (Approve)</strong> : 사람이 컨펌하면 중단된 지점부터 즉시 이어서 실행</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <iconify-icon icon="solar:pen-bold" style="color:var(--c);font-size:22px"></iconify-icon>
+          <span><strong>수정 (Edit State)</strong> : AI가 작성한 초안의 금액·문구를 사람이 고친 후 전송</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <iconify-icon icon="solar:close-circle-bold" style="color:var(--r);font-size:22px"></iconify-icon>
+          <span><strong>피드백 거절 (Reject & Feedback)</strong> : "이 조건 빼고 다시 작성해" 피드백 주입</span>
+        </div>
+      </div>
+    </div>
+    <div data-step="1" class="glass" style="padding:32px;text-align:center;border-radius:20px">
+      <iconify-icon icon="solar:shield-warning-bold" style="font-size:56px;color:var(--a);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md" style="margin-bottom:8px">신뢰할 수 있는 엔터프라이즈 AI</div>
+      <p class="t-xs" style="color:var(--mu)">
+        완전 자율 주행의 위험을 원천 차단하고, 사람이 최종 책임을 지는 엔터프라이즈 거버넌스 완성!
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 14. 심화 4: 계층형 서브그래프(Subgraphs) ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-b"><iconify-icon icon="solar:structure-bold"></iconify-icon> DEEP DIVE 4 : MODULARITY</div>
+    <h2 class="t-lg">계층형 서브그래프 <span class="gb">(Subgraphs & 합성)</span></h2>
+    <p class="t-xs" style="margin-top:10px">노드 안에 또 다른 LangGraph를 내장하여 복잡한 시스템을 모듈별로 분할 설계</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-b" style="padding:36px 30px">
+      <div class="t-md gb" style="margin-bottom:12px">1. 독립 모듈화</div>
+      <div class="t-sm" style="margin-bottom:10px">팀별 개별 개발</div>
+      <p class="t-xs">
+        R&D 기획 그래프, 재무 분석 그래프, 코딩 그래프를 독립된 파일로 분리 개발하고 개별 단위 테스트를 수행합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-p" style="padding:36px 30px">
+      <div class="t-md gp" style="margin-bottom:12px">2. 상태 스키마 매핑</div>
+      <div class="t-sm" style="margin-bottom:10px">격리된 로컬 State</div>
+      <p class="t-xs">
+        서브그래프는 부모 그래프의 전체 상태를 알 필요 없이, 자신만의 <strong>독립된 로컬 State</strong>만 다루므로 결합도가 극도로 낮아집니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">3. 무한 합성 확장</div>
+      <div class="t-sm" style="margin-bottom:10px">엔터프라이즈 복합체</div>
+      <p class="t-xs">
+        서브그래프 안에 또 다른 서브그래프를 중첩(Nesting)하여 거대한 전사 AI 오케스트레이션 파이프라인을 구축할 수 있습니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 15. 심화 5: 병렬 처리(Map-Reduce) & Branching ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:bolt-bold"></iconify-icon> DEEP DIVE 5 : PARALLELISM</div>
+    <h2 class="t-lg">Map-Reduce & <span class="gc">병렬 브랜치(Branching)</span></h2>
+    <p class="t-xs" style="margin-top:10px">여러 노드를 동시에 비동기 병렬 실행하여 응답 속도와 분석 심도를 극대화</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center">
+    <div data-step="1" class="glass-c" style="padding:36px">
+      <div class="t-md gc" style="margin-bottom:14px">Fan-Out / Fan-In 패턴</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        하나의 질문을 쪼개어 <strong>5명의 전문 리서치 노드를 동시에 실행</strong>(Fan-Out)한 뒤, 결과를 취합 노드(Fan-In)에서 합칩니다.
+      </p>
+      <div class="t-xs">
+        순차 실행 시 50초 걸릴 분석을 동시 병렬 실행으로 10초 만에 완수합니다.
+      </div>
+    </div>
+    <div data-step="2" class="glass" style="padding:36px;background:rgba(0,0,0,.4)">
+      <div class="t-md gp" style="margin-bottom:14px">Send API (동적 Map-Reduce)</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        검색된 문서 개수(N개)에 맞춰 <strong>동적으로 N개의 병렬 노드를 스폰</strong>(Spawn)할 수 있는 <code>Send()</code> API를 제공합니다.
+      </p>
+      <div class="t-xs" style="color:var(--t)">
+        대규모 문서 요약, 복수 기업 재무제표 동시 분석 등 대량 데이터 처리에 최적화되어 있습니다.
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 16. 심화 6: 관측성(Observability) & LangGraph Studio ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-e"><iconify-icon icon="solar:eye-bold"></iconify-icon> DEEP DIVE 6 : OBSERVABILITY</div>
+    <h2 class="t-lg">관측성(Observability) & <span class="ge">LangGraph Studio</span></h2>
+    <p class="t-xs" style="margin-top:10px">블랙박스였던 에이전트의 내부 실행 과정을 시각화하고 실시간 디버깅</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-e" style="padding:36px 30px">
+      <iconify-icon icon="solar:monitor-bold" style="font-size:44px;color:var(--e);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md ge" style="margin-bottom:12px">LangGraph Studio UI</div>
+      <p class="t-xs">
+        그래프 토폴로지를 시각적 GUI로 렌더링하고, 노드 실행 상태를 실시간으로 하이라이트하며 단계별 인터랙션 디버깅을 지원합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-c" style="padding:36px 30px">
+      <iconify-icon icon="solar:chart-2-bold" style="font-size:44px;color:var(--c);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md gc" style="margin-bottom:12px">LangSmith 추적 & 프로파일링</div>
+      <p class="t-xs">
+        노드별 실행 시간(Latency), LLM 토큰 소비량, API 비용, 프롬프트 입출력을 전수 트레이싱하여 병목을 즉시 찾아냅니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-p" style="padding:36px 30px">
+      <iconify-icon icon="solar:shield-star-bold" style="font-size:44px;color:var(--p);margin-bottom:14px;display:block"></iconify-icon>
+      <div class="t-md gp" style="margin-bottom:12px">평가 & 회귀 테스트</div>
+      <p class="t-xs">
+        골든 데이터셋을 기반으로 에이전트의 의사결정 정확도를 자동 채점하고, 프롬프트 변경 시 성능 회귀를 자동 방지합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 17. 심화 7: 프로덕션 배포 & LangGraph Platform ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-b"><iconify-icon icon="solar:server-square-bold"></iconify-icon> DEEP DIVE 7 : PRODUCTION</div>
+    <h2 class="t-lg">엔터프라이즈 배포: <span class="gb">LangGraph Platform</span></h2>
+    <p class="t-xs" style="margin-top:10px">프로토타입 코드를 고가용성 엔터프라이즈 REST API 서버로 즉시 전환</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-b" style="padding:36px 30px">
+      <div class="t-md gb" style="margin-bottom:12px">1. 비동기 백그라운드 큐</div>
+      <p class="t-xs">
+        시간이 오래 걸리는 에이전트 작업을 백그라운드 태스크 큐로 안전하게 처리하고 웹훅(Webhook)으로 완료 통보를 수신합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">2. 수평적 오토스케일링</div>
+      <p class="t-xs">
+        Docker 컨테이너 및 Kubernetes 기반으로 수천 개의 동시 그래프 인스턴스를 무중단으로 확장 운용합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. SDK & 클라이언트</div>
+      <p class="t-xs">
+        Python, TypeScript SDK를 제공하여 React, Next.js, 모바일 앱 프론트엔드와 실시간 스트리밍으로 쉽게 결합합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 18. 실전 아키텍처 1: Supervisor(관리자형) 오케스트레이션 ──
+{n:3, html:`
+<div style="width:1480px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:users-group-rounded-bold"></iconify-icon> PATTERN 1 : SUPERVISOR</div>
+    <h2 class="t-lg">패턴 1: <span class="gc">Supervisor(관리자형) 아키텍처</span></h2>
+    <p class="t-xs" style="margin-top:10px">중앙 관리자 LLM이 사용자 요청을 분석하여 전문 워커에게 업무를 분배하고 취합</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:32px;align-items:center">
+    <div class="glass-c" style="padding:36px">
+      <div class="t-md gc" style="margin-bottom:14px">Supervisor 동작 원리</div>
+      <p class="t-sm" style="margin-bottom:18px">
+        관리자 노드가 다음 실행할 노드를 반환하면, 조건부 엣지가 해당 워커로 라우팅합니다.
+      </p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:10px" class="t-xs">
+        <li>🔹 <strong>중앙 집중형 통제</strong> : 업무 진행 상황을 한눈에 파악 용이</li>
+        <li>🔹 <strong>워커 격리</strong> : 각 워커는 자신의 일만 하고 Supervisor에게 보고</li>
+        <li>🔹 <strong>종료 조건 판단</strong> : 목표가 달성되면 Supervisor가 FINISH 선언</li>
+      </ul>
+    </div>
+    <div data-step="1" class="glass" style="padding:30px;text-align:center">
+      <div style="padding:16px;background:rgba(0,212,255,.15);border:1px solid var(--c);border-radius:14px;display:inline-block;margin-bottom:18px">
+        <span class="t-sm gc" style="font-weight:700">👔 Supervisor (팀장 LLM)</span>
+      </div>
+      <div style="font-size:20px;color:var(--mu);margin-bottom:16px">⬇️ 업무 지시 및 결과 보고 ⬆️</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div class="glass-a" style="padding:18px 12px;border-radius:12px">
+          <div class="t-sm ga">🔍 Research</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:4px">정보 수집</div>
+        </div>
+        <div class="glass-p" style="padding:18px 12px;border-radius:12px">
+          <div class="t-sm gp">💻 Coder</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:4px">코드 구현</div>
+        </div>
+        <div class="glass-e" style="padding:18px 12px;border-radius:12px">
+          <div class="t-sm ge">✍️ Writer</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:4px">문서화</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 19. 실전 아키텍처 2: Peer-to-Peer(네트워크형) & 토론 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:dialog-bold"></iconify-icon> PATTERN 2 : NETWORK</div>
+    <h2 class="t-lg">패턴 2: <span class="gp">Peer-to-Peer & 다자간 토론</span></h2>
+    <p class="t-xs" style="margin-top:10px">중앙 관리자 없이 에이전트들이 서로의 결과물을 비판하고 검증하는 상호 교차 검토</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+    <div data-step="1" class="glass-p" style="padding:36px">
+      <div class="t-md gp" style="margin-bottom:14px">다자간 토론 & 검증 (Debate)</div>
+      <p class="t-sm" style="margin-bottom:16px">
+        작성자 에이전트가 초안을 내놓으면, 비판자(Critic) 에이전트가 반론을 제기하고 수정안을 도출합니다.
+      </p>
+      <div class="t-xs">
+        의료, 법률, 금융 등 환각(Hallucination)이 치명적인 도메인에서 정확도를 극적으로 끌어올립니다.
+      </div>
+    </div>
+    <div data-step="2" class="glass-e" style="padding:36px">
+      <div class="t-md ge" style="margin-bottom:14px">자율 핸드오프 (Handoffs)</div>
+      <p class="t-sm" style="margin-bottom:16px">
+        상담 에이전트가 기술적 질문을 받으면 <strong>기술 지원 에이전트로 제어권을 직접 패스(Handoff)</strong>합니다.
+      </p>
+      <div class="t-xs" style="color:var(--t)">
+        고객은 한 명의 AI와 대화하는 것처럼 느끼지만, 뒤에서는 전문 에이전트들이 바통 터치를 수행합니다.
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 20. 실전 아키텍처 3: Hierarchical Teams (계층형 팀) ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-b"><iconify-icon icon="solar:buildings-bold"></iconify-icon> PATTERN 3 : HIERARCHICAL</div>
+    <h2 class="t-lg">패턴 3: <span class="gb">계층형 에이전트 조직 (Hierarchical Teams)</span></h2>
+    <p class="t-xs" style="margin-top:10px">대규모 엔터프라이즈 조직도를 그대로 모사한 다계층 에이전트 클러스터</p>
+  </div>
+  <div class="glass" style="padding:36px;text-align:center">
+    <div style="padding:14px 28px;background:rgba(59,130,246,.2);border:1px solid var(--b);border-radius:14px;display:inline-block;margin-bottom:16px">
+      <span class="t-md gb" style="font-weight:700">🏢 최상위 오케스트레이터 (Executive Lead)</span>
+    </div>
+    <div style="font-size:18px;color:var(--mu);margin-bottom:16px">⬇️ 부서별 목표 하달 및 보고서 통합 ⬆️</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <div class="glass-c" style="padding:20px">
+        <div class="t-sm gc" style="font-weight:700;margin-bottom:8px">[ R&D 서브그래프 ]</div>
+        <div class="t-xs">기술 리서치 + 특허 분석 팀</div>
+      </div>
+      <div class="glass-p" style="padding:20px">
+        <div class="t-sm gp" style="font-weight:700;margin-bottom:8px">[ 마케팅 서브그래프 ]</div>
+        <div class="t-xs">트렌드 분석 + 콘텐츠 제작 팀</div>
+      </div>
+      <div class="glass-e" style="padding:20px">
+        <div class="t-sm ge" style="font-weight:700;margin-bottom:8px">[ 법무/컴플라이언스 ]</div>
+        <div class="t-xs">규제 검토 + 보안성 검증 팀</div>
+      </div>
+    </div>
+  </div>
+</div>`},
+
+// ── 21. 실전 활용사례 1: 자율 금융 리서치 & 투자 분석 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:chart-square-bold"></iconify-icon> USE CASE 1 : FINANCE</div>
+    <h2 class="t-lg">사례 1: <span class="gc">자율 금융 리서치 & 투자 분석 에이전트</span></h2>
+    <p class="t-xs" style="margin-top:10px">실시간 시세·뉴스 수집 ➔ 재무제표 팩트체크 ➔ 리포트 자율 검증 파이프라인</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">1. 병렬 데이터 수집</div>
+      <p class="t-xs">
+        DART 전자공시, Yahoo Finance, 블룸버그 뉴스 API를 병렬 노드로 동시 호출하여 5초 만에 원시 데이터를 스크래핑합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-a" style="padding:36px 30px">
+      <div class="t-md ga" style="margin-bottom:12px">2. 팩트체크 & 교차 검증</div>
+      <p class="t-xs">
+        뉴스 주장과 실제 공시 재무수치를 대조하여 모순이 발견되면 스스로 재검색(Loop)을 수행하여 환각을 완전히 걸러냅니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. 펀드매니저 승인 (HITL)</div>
+      <p class="t-xs">
+        최종 투자 의견 보고서를 PDF로 렌더링한 후, 담당 애널리스트의 컨펌 버튼 클릭(Human-in-the-loop)을 거쳐 전송합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 22. 실전 활용사례 2: 엔터프라이즈 고객 지원 & 액션 자동화 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:headset-bold"></iconify-icon> USE CASE 2 : CUSTOMER SUPPORT</div>
+    <h2 class="t-lg">사례 2: <span class="gp">엔터프라이즈 고객 지원 & 액션 자동화</span></h2>
+    <p class="t-xs" style="margin-top:10px">단순 챗봇을 넘어 결제 취소, 주문 변경, DB 갱신까지 안전하게 처리</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-p" style="padding:36px 30px">
+      <div class="t-md gp" style="margin-bottom:12px">1. 의도 분석 & 조회</div>
+      <p class="t-xs">
+        고객 질문에서 주문 번호를 추출하여 사내 ERP DB를 조회하고 현재 배송/결제 상태를 정확히 State에 로드합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-a" style="padding:36px 30px">
+      <div class="t-md ga" style="margin-bottom:12px">2. 정책 준수 판별</div>
+      <p class="t-xs">
+        "구매 후 7일 이내 환불 가능" 등 복잡한 기업 약관을 조건부 엣지로 검증하여 환불 승인 여부를 자동 판별합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-b" style="padding:36px 30px">
+      <div class="t-md gb" style="margin-bottom:12px">3. 에스컬레이션 & 실행</div>
+      <p class="t-xs">
+        100만 원 이상 고액 환불은 상담원 화면에 승인 요청을 띄우고, 승인 즉시 PG사 API를 호출해 환불 처리를 완료합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 23. 실전 활용사례 3: 자율 코딩 & CI/CD 에이전트 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-e"><iconify-icon icon="solar:code-bold"></iconify-icon> USE CASE 3 : AUTONOMOUS CODING</div>
+    <h2 class="t-lg">사례 3: <span class="ge">자율 코딩 & 버그 해결사 (Devin 스타일)</span></h2>
+    <p class="t-xs" style="margin-top:10px">이슈 분석 ➔ 코드 수정 ➔ 단위 테스트 ➔ 자가 디버깅 ➔ PR 생성까지 완전 자동화</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">1. 저장소 분석 & 재현</div>
+      <p class="t-xs">
+        GitHub Issue를 파싱하여 버그 재현 테스트 코드를 작성하고 로컬 샌드박스에서 오류를 재현합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-r" style="padding:36px 30px">
+      <div class="t-md gr" style="margin-bottom:12px">2. 무한 디버깅 루프</div>
+      <p class="t-xs">
+        코드를 수정하고 테스트를 돌려 실패하면 스택트레이스를 분석해 최대 5회까지 스스로 수정 루프(Cycle)를 돕니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">3. PR 자동 생성 & 보고</div>
+      <p class="t-xs">
+        모든 테스트가 100% 통과하면 코드 diff와 변경 사유를 정리해 GitHub Pull Request를 자동 오픈합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 24. 실전 활용사례 4: AX R&D 기획 & 과제 제안서 생성 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-c"><iconify-icon icon="solar:lightbulb-bolt-bold"></iconify-icon> USE CASE 4 : R&D PLANNING</div>
+    <h2 class="t-lg">사례 4: <span class="gc">AX R&D 과제 기획 & 제안서 자동 생성</span></h2>
+    <p class="t-xs" style="margin-top:10px">선행 특허·논문 동향 분석 ➔ NTIS 유사도 검증 ➔ 연구개발계획서 초안 완성</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">1. 선행 기술·특허 병렬 수집</div>
+      <p class="t-xs">
+        국내외 특허(KIPRIS, Google Patents) 및 논문 DB를 병렬 Fan-Out 노드로 검색하여 최신 기술 트렌드와 공백 영역을 도출합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-a" style="padding:36px 30px">
+      <div class="t-md ga" style="margin-bottom:12px">2. 중복성 검증 & 차별화 루프</div>
+      <p class="t-xs">
+        기존 국가 R&D 과제와 유사도를 비교하여, 70% 이상 유사할 경우 <strong>스스로 차별화 연구 포인트를 재탐색하는 자가 수정 루프</strong>를 실행합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. RFP 및 계획서 초안 (HITL)</div>
+      <p class="t-xs">
+        연구 목표, 마일스톤, 기대효과가 구조화된 제안서 초안을 생성하고 기획위원(사람)의 피드백을 반영해 최종 확정합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 25. 실전 활용사례 5: R&D 예산 심의 & 타당성 검증 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-a"><iconify-icon icon="solar:wallet-money-bold"></iconify-icon> USE CASE 5 : BUDGET REVIEW</div>
+    <h2 class="t-lg">사례 5: <span class="ga">R&D 예산 심의 & 비목별 적정성 검증</span></h2>
+    <p class="t-xs" style="margin-top:10px">과거 5개년 집행률 데이터 대조 ➔ 비목별 가이드라인 자동 감사 ➔ 조정 논리표 작성</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-a" style="padding:36px 30px">
+      <div class="t-md ga" style="margin-bottom:12px">1. 과거 집행 데이터 로드</div>
+      <p class="t-xs">
+        과거 5개년 비목별 집행률, 불용액 통계, 유사 과제 단가 데이터를 State에 사전 로드하여 심의 기준선을 수립합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-r" style="padding:36px 30px">
+      <div class="t-md gr" style="margin-bottom:12px">2. 비목별 단가 적정성 감사</div>
+      <p class="t-xs">
+        인건비 과다 계상, 고가 연구장비 중복 구매 여부를 <strong>조건부 엣지 규칙</strong>으로 자동 스캔하고 부적정 항목을 자동 플래그합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. 삭감/조정 논리표 산출</div>
+      <p class="t-xs">
+        "유사 장비 공동 활용 가능으로 00백만 원 삭감" 등 법적·제도적 근거가 명시된 심의 의견서와 예산 조정표를 자동 생성합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 26. 실전 활용사례 6: 국회 질의·감사원 대응 자동화 ──
+{n:3, html:`
+<div style="width:1450px">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="badge badge-p"><iconify-icon icon="solar:document-text-bold"></iconify-icon> USE CASE 6 : AUDIT & PARLIAMENT</div>
+    <h2 class="t-lg">사례 6: <span class="gp">국회 질의·감사원 요구자료 대응 자동화</span></h2>
+    <p class="t-xs" style="margin-top:10px">요구 의도 파악 ➔ 사내 문서 팩트체크 ➔ 다자간 토론 검증 ➔ 답변서 승인</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div data-step="1" class="glass-p" style="padding:36px 30px">
+      <div class="t-md gp" style="margin-bottom:12px">1. 질의 의도 파악 & 팩트 발굴</div>
+      <p class="t-xs">
+        국회/감사원 요구서의 핵심 쟁점을 파악하고, 사내 비정형 규정집, 이사회 의사록, 사업 실적 DB에서 관련 팩트를 즉시 추출합니다.
+      </p>
+    </div>
+    <div data-step="2" class="glass-c" style="padding:36px 30px">
+      <div class="t-md gc" style="margin-bottom:12px">2. 교차 검토 (Debate 루프)</div>
+      <p class="t-xs">
+        답변 작성 에이전트와 법무/감사 검토 에이전트 간 <strong>상호 비판(Critic) 루프</strong>를 통해 수치 불일치나 논리적 모순을 사전에 완벽 차단합니다.
+      </p>
+    </div>
+    <div data-step="3" class="glass-e" style="padding:36px 30px">
+      <div class="t-md ge" style="margin-bottom:12px">3. 예상 추가 질의 & 부서장 승인</div>
+      <p class="t-xs">
+        답변서 제출 시 발생 가능한 꼬리 질문(예상 Q&A)을 함께 작성하여 부서장 결재(HITL) 화면으로 전달하고 확정합니다.
+      </p>
+    </div>
+  </div>
+</div>`},
+
+// ── 27. 프레임워크 비교 분석 ──
+{n:3, html:`
+<div style="width:1480px">
+  <div style="text-align:center;margin-bottom:36px">
+    <div class="badge badge-c"><iconify-icon icon="solar:scale-bold"></iconify-icon> FRAMEWORK COMPARISON</div>
+    <h2 class="t-lg">왜 엔지니어들은 <span class="gc">LangGraph</span>를 선택할까?</h2>
+    <p class="t-xs" style="margin-top:8px">CrewAI, AutoGen, Semantic Kernel 등 대표 에이전트 프레임워크와의 전격 비교</p>
+  </div>
+  <div class="glass" style="padding:32px;border-radius:24px">
+    <table style="width:100%;border-collapse:collapse;text-align:left">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(255,255,255,.15)">
+          <th style="padding:14px 18px;font-size:19px;color:var(--mu)">비교 항목</th>
+          <th style="padding:14px 18px;font-size:19px;color:var(--c)">✨ LangGraph</th>
+          <th style="padding:14px 18px;font-size:19px;color:var(--mu)">CrewAI</th>
+          <th style="padding:14px 18px;font-size:19px;color:var(--mu)">AutoGen (Microsoft)</th>
+        </tr>
+      </thead>
+      <tbody style="font-size:17px">
+        <tr data-step="1" style="border-bottom:1px solid rgba(255,255,255,.08)">
+          <td style="padding:15px 18px;font-weight:600">제어력 (Controllability)</td>
+          <td style="padding:15px 18px;color:var(--c);font-weight:700">최상 (코드 레벨 100% 정밀 제어)</td>
+          <td style="padding:15px 18px;color:var(--mu)">중 (고수준 추상화, 블랙박스)</td>
+          <td style="padding:15px 18px;color:var(--mu)">중상 (대화 기반 자율 흐름)</td>
+        </tr>
+        <tr data-step="2" style="border-bottom:1px solid rgba(255,255,255,.08)">
+          <td style="padding:15px 18px;font-weight:600">상태 관리 (State / Memory)</td>
+          <td style="padding:15px 18px;color:var(--e);font-weight:700">전역 Typed State + DB 영속화</td>
+          <td style="padding:15px 18px;color:var(--mu)">에이전트별 로컬 메모리</td>
+          <td style="padding:15px 18px;color:var(--mu)">채팅 히스토리 중심</td>
+        </tr>
+        <tr data-step="3" style="border-bottom:1px solid rgba(255,255,255,.08)">
+          <td style="padding:15px 18px;font-weight:600">프로덕션 인프라 & 디버깅</td>
+          <td style="padding:15px 18px;color:var(--p);font-weight:700">LangSmith + Studio + Cloud 플랫폼</td>
+          <td style="padding:15px 18px;color:var(--mu)">빠른 프로토타이핑에 최적화</td>
+          <td style="padding:15px 18px;color:var(--mu)">학술 연구/실험용에 강점</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div data-step="3" style="text-align:center;margin-top:20px">
+    <p class="t-sm" style="color:var(--c)">"데모용 장난감이 아닌, <strong>실제 운영 가능한 엔터프라이즈 프로덕션 서비스</strong>를 만들 때 독보적인 1위!"</p>
+  </div>
+</div>`},
+
+// ── 28. 결론 및 마스터 로드맵 ──
+{n:3, html:`
+<div style="text-align:center;width:1480px">
+  <div class="badge badge-c"><iconify-icon icon="solar:star-bold"></iconify-icon> CONCLUSION & ROADMAP</div>
+  <h2 class="t-xl">에이전트의 미래는 <span class="gc">통제 가능한 그래프</span>에 있습니다</h2>
+  <div data-step="1" class="t-md" style="color:var(--mu);margin-top:32px">
+    LangGraph = <span class="ga">Node(작업자)</span> + <span class="ge">Edge(경로)</span> + <span class="gp">State(화이트보드)</span> + <span class="gb">Control(인프라)</span>
+  </div>
+  <div data-step="2" style="margin-top:44px;display:flex;justify-content:center;gap:24px">
+    <div class="glass-c" style="padding:28px 32px;border-radius:20px;text-align:center;width:320px">
+      <div class="t-sm gc" style="margin-bottom:8px">1. 소규모 루프 에이전트</div>
+      <div class="t-xs">단일 노드 + Tool 검증 루프 구현</div>
+    </div>
+    <div class="glass-p" style="padding:28px 32px;border-radius:20px;text-align:center;width:320px">
+      <div class="t-sm gp" style="margin-bottom:8px">2. 멀티 에이전트 합성</div>
+      <div class="t-xs">Supervisor 및 서브그래프 모듈화</div>
+    </div>
+    <div class="glass-e" style="padding:28px 32px;border-radius:20px;text-align:center;width:320px">
+      <div class="t-sm ge" style="margin-bottom:8px">3. 엔터프라이즈 운영</div>
+      <div class="t-xs">체크포인팅 + HITL + LangSmith 배포</div>
+    </div>
+  </div>
+  <div data-step="3" style="margin-top:48px">
+    <p class="t-sm" style="color:var(--t)">감사합니다 · Q&A</p>
+    <p class="t-xs" style="margin-top:8px">지금 LangGraph로 차세대 프로덕션 AI 에이전트를 빌드해보세요!</p>
+  </div>
+</div>`}
+
+];
+
+// ── 슬라이드 엔진 ──
+let cur = 0, step = 0;
+
+function applySteps() {
+  document.querySelectorAll('[data-step]').forEach(el => {
+    const n = parseInt(el.dataset.step);
+    const on = n <= step;
+    el.classList.toggle('revealed', on);
+  });
+}
+
+function updateNav() {
+  const total = slides.length;
+  document.getElementById('counter').textContent = `${cur + 1} / ${total}`;
+  document.getElementById('progress').style.width = ((cur) / (total - 1) * 100) + '%';
+}
+
+function render() {
+  step = 0;
+  const sl = slides[cur];
+  document.getElementById('slide').innerHTML = sl.html;
+  if (sl.after) setTimeout(sl.after, 50);
+  applySteps();
+  updateNav();
+}
+
+function go(d) {
+  const max = slides[cur].n || 0;
+  if (d === 1) {
+    if (step < max) {
+      step++;
+      applySteps();
+      updateNav();
+    } else if (cur < slides.length - 1) {
+      cur++;
+      render();
+    }
+  } else {
+    if (step > 0) {
+      step--;
+      applySteps();
+      updateNav();
+    } else if (cur > 0) {
+      cur--;
+      render();
+      step = slides[cur].n || 0;
+      applySteps();
+      updateNav();
+    }
+  }
+}
+
+// ── 특정 페이지 직접 이동 함수 (1 ~ N) ──
+function goToPage(targetPage) {
+  let p = parseInt(targetPage);
+  if (isNaN(p)) return;
+  if (p < 1) p = 1;
+  if (p > slides.length) p = slides.length;
+  cur = p - 1;
+  render();
+}
+
+// ── 숫자 키보드 입력 점프 버퍼 ──
+let jumpBuffer = '';
+let jumpTimer = null;
+const jumpIndicator = document.getElementById('jump-indicator');
+const jumpNumber = document.getElementById('jump-number');
+
+function clearJumpBuffer() {
+  jumpBuffer = '';
+  if (jumpTimer) clearTimeout(jumpTimer);
+  jumpTimer = null;
+  if (jumpIndicator) jumpIndicator.style.display = 'none';
+}
+
+function handleDigitInput(digit) {
+  jumpBuffer += digit;
+  if (jumpIndicator && jumpNumber) {
+    jumpNumber.textContent = jumpBuffer;
+    jumpIndicator.style.display = 'flex';
+  }
+  if (jumpTimer) clearTimeout(jumpTimer);
+  jumpTimer = setTimeout(() => {
+    if (jumpBuffer.length > 0) {
+      goToPage(jumpBuffer);
+      clearJumpBuffer();
+    }
+  }, 1200);
+}
+
+// ── 점프 모달 관리 ──
+const modalOverlay = document.getElementById('jump-modal-overlay');
+const modalInput = document.getElementById('modal-page-input');
+const modalJumpBtn = document.getElementById('modal-jump-btn');
+const modalCancelBtn = document.getElementById('modal-jump-cancel');
+
+function openJumpModal() {
+  clearJumpBuffer();
+  modalOverlay.style.display = 'flex';
+  modalInput.value = cur + 1;
+  setTimeout(() => {
+    modalInput.focus();
+    modalInput.select();
+  }, 50);
+}
+
+function closeJumpModal() {
+  modalOverlay.style.display = 'none';
+  window.focus();
+}
+
+function executeModalJump() {
+  const val = modalInput.value.trim();
+  if (val) {
+    goToPage(val);
+  }
+  closeJumpModal();
+}
+
+modalJumpBtn.addEventListener('click', executeModalJump);
+modalCancelBtn.addEventListener('click', closeJumpModal);
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeJumpModal();
+});
+modalInput.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') {
+    executeModalJump();
+  } else if (e.key === 'Escape') {
+    closeJumpModal();
+  }
+});
+
+// 하단 카운터 클릭 시 모달 열기
+document.getElementById('counter').addEventListener('click', e => {
+  e.stopPropagation();
+  openJumpModal();
+});
+
+// ── 키보드 이벤트 (다양한 브라우저/키 호환) ──
+window.addEventListener('keydown', e => {
+  // 모달이 열려있으면 모달 입력 우선
+  if (modalOverlay && modalOverlay.style.display === 'flex') return;
+
+  const k = e.key;
+
+  // 1. 숫자 키 입력 시 퀵 점프 버퍼 처리 (0~9)
+  if (/^[0-9]$/.test(k)) {
+    e.preventDefault();
+    handleDigitInput(k);
+    return;
+  }
+
+  // 2. 점프 버퍼 활성화 중 Enter 누르면 즉시 점프
+  if (jumpBuffer.length > 0) {
+    if (k === 'Enter') {
+      e.preventDefault();
+      goToPage(jumpBuffer);
+      clearJumpBuffer();
+      return;
+    } else if (k === 'Escape' || k === 'Backspace') {
+      e.preventDefault();
+      clearJumpBuffer();
+      return;
+    }
+  }
+
+  // 3. 'G' 또는 'g' 키 누르면 점프 모달 열기
+  if (k === 'g' || k === 'G') {
+    e.preventDefault();
+    openJumpModal();
+    return;
+  }
+
+  // 4. 일반 내비게이션 키
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'n' || k === 'N' || k === 'j' || k === 'J') {
+    e.preventDefault();
+    go(1);
+  } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'p' || k === 'P' || k === 'k' || k === 'K') {
+    e.preventDefault();
+    go(-1);
+  } else if (k === 'ArrowDown') {
+    e.preventDefault();
+    if (cur < slides.length - 1) {
+      cur++;
+      render();
+    }
+  } else if (k === 'ArrowUp') {
+    e.preventDefault();
+    if (cur > 0) {
+      cur--;
+      render();
+    }
+  }
+}, true);
+
+// ── 마우스 클릭 & 버튼 이벤트 ──
+document.getElementById('btn-next').addEventListener('click', e => {
+  e.stopPropagation();
+  go(1);
+});
+
+document.getElementById('btn-prev').addEventListener('click', e => {
+  e.stopPropagation();
+  go(-1);
+});
+
+// 슬라이드 화면 클릭 시 다음으로 진행 (버튼 및 모달 제외)
+document.addEventListener('click', e => {
+  if (modalOverlay && modalOverlay.style.display === 'flex') return;
+  if (!e.target.closest('#nav') && !e.target.closest('button') && !e.target.closest('a') && !e.target.closest('#jump-modal')) {
+    go(1);
+  }
+});
+
+// 마우스 휠 스크롤 지원
+let wheelTimeout;
+window.addEventListener('wheel', e => {
+  if (modalOverlay && modalOverlay.style.display === 'flex') return;
+  if (wheelTimeout) return;
+  if (e.deltaY > 30) {
+    go(1);
+    wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 250);
+  } else if (e.deltaY < -30) {
+    go(-1);
+    wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 250);
+  }
+}, { passive: true });
+
+// ── 화면 스케일링 & 포커스 ──
+function scale() {
+  const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  const tx = (window.innerWidth - 1920 * s) / 2;
+  const ty = (window.innerHeight - 1080 * s) / 2;
+  document.body.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+}
+
+window.addEventListener('resize', scale);
+window.addEventListener('load', () => {
+  window.focus();
+  document.body.focus();
+});
+
+// 초기화
+scale();
+render();
+window.focus();
+</script>
+</body>
+</html>
