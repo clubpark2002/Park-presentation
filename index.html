@@ -1468,8 +1468,8 @@
 
   <script>
     /* 비밀번호 변경: 아래 한 줄의 따옴표 안 텍스트만 수정 */
-    const ACCESS_PASSWORD = 'Park2026!';
-    const ACCESS_VERSION = 'v2';
+    const ACCESS_PASSWORD = 'Park2026';
+    const ACCESS_VERSION = 'v3';
     const passwordGate = document.getElementById('passwordGate');
     const passwordForm = document.getElementById('passwordForm');
     const passwordInput = document.getElementById('passwordInput');
@@ -1502,6 +1502,7 @@
       '영어': '#b08a45',
       '자격·학습': '#9333ea',
       '정치·제도': '#db2777'
+      ,'엔터': '#f59e0b'
     };
 
     const CAT_LABELS = {
@@ -1512,11 +1513,24 @@
       '영어': '영어 · 발표회화',
       '자격·학습': '자격 · 학습',
       '정치·제도': '정치 · 제도'
+      ,'엔터': '엔터 · 영화·과학'
     };
 
     // 발표 목록 데이터 (워크스페이스 내 전체 33개 HTML 발표자료 전수 수록)
     // hook 필드는 16:9 썸네일 내부에 표시될 핵심 포스터 카피(아래 제목과 중복 방지)
     const DECKS = [
+      {
+        id: 'interstellar-cinematic-presentation',
+        src: 'interstellar_cinematic_presentation.html',
+        cat: '엔터',
+        title: '인터스텔라 · 스토리와 과학적 원리',
+        hook: '웜홀 · 블랙홀 · 시간 지연 · 고차원 시공간을 영화로 읽다',
+        desc: '인터스텔라의 서사와 일반상대성이론, 중력렌즈, 시간 지연, 웜홀, 테서랙트를 영화 속 장면과 공식 과학자료로 구분해 설명하는 18장 시네마틱 발표자료.',
+        slides: '18장',
+        isCinematic: true,
+        style: 'CINEMATIC',
+        thumb: 'photo-1446776811953-b23d57bd21aa'
+      },
       {
         id: 'disaster-rnd-commercialization-limitations',
         src: 'disaster_rnd_commercialization_limitations_cinematic_presentation.html',
