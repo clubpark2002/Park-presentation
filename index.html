@@ -128,6 +128,8 @@
     .yt-card:hover { transform: translateY(-5px) rotate(-.25deg); box-shadow: 0 16px 0 rgba(159, 25, 41, .12); border-color: var(--brand-red); }
     .coke-script { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 900; letter-spacing: -0.08em; font-size: 21px; color: #e31837; text-shadow: none; }
     .coke-submark { display: block; margin-top: -3px; font-size: 9px; font-weight: 800; letter-spacing: .18em; color: #111; text-transform: uppercase; }
+    .coke-park { display: inline-block; margin-right: 6px; padding: 1px 6px 2px; border: 1px solid #fff; border-radius: 4px; background: #1769e0; color: #fff; font-family: Arial Black, Impact, "Noto Sans KR", sans-serif; font-size: 16px; line-height: .95; font-weight: 900; letter-spacing: .06em; -webkit-text-stroke: .25px #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+    .coke-hub-label { color: inherit; }
     .yt-logo { align-items: center; }
 
     /* Theme-aware contrast: light surfaces use black text, dark surfaces use white text. */
@@ -149,6 +151,13 @@
     [data-theme="dark"] #searchInput { color: #fff; }
     [data-theme="dark"] #searchInput::placeholder { color: #c8c8c8; }
     [data-theme="dark"] .coke-submark { color: #fff; }
+    [data-theme="dark"] .coke-park { background: #2563eb; }
+
+    /* 심플 메인 화면: 좌측 TOC/사이드바 제거 */
+    #sidebarToggle,
+    .yt-sidebar,
+    .sidebar-backdrop { display: none !important; }
+    .yt-main { margin-left: 0 !important; }
 
     .password-gate { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px; background:rgba(3,7,18,.88); backdrop-filter:blur(16px); }
     .password-gate[hidden] { display:none; }
@@ -862,6 +871,35 @@
       overflow: hidden;
       word-break: keep-all;
     }
+    .yt-thumb-kicker,
+    .yt-title-kicker {
+      color: #075985;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      -webkit-text-stroke: .2px currentColor;
+    }
+    .yt-thumb-kicker {
+      display: block;
+      width: fit-content;
+      margin-bottom: 4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.88);
+      font-size: 12px;
+      text-shadow: 0 1px 2px rgba(255,255,255,.45);
+    }
+    .yt-title-kicker {
+      margin-right: 5px;
+      text-shadow: 0 1px 2px rgba(255,255,255,.7);
+    }
+    [data-theme="dark"] .yt-thumb-kicker,
+    [data-theme="dark"] .yt-title-kicker {
+      color: #67e8f9;
+      text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    }
+    [data-theme="dark"] .yt-thumb-kicker {
+      background: rgba(3, 37, 52, .86);
+    }
 
     /* Bottom-Right YouTube Duration / Slide Count Pill */
     .yt-duration {
@@ -1313,7 +1351,7 @@
       <h1 id="passwordTitle">Private Presentation Hub</h1>
       <p>발표자료 아카이브에 접근하려면 비밀번호를 입력하세요.</p>
       <form class="password-form" id="passwordForm">
-        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+        <input id="passwordInput" name="presentation-access-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호" required>
         <button type="submit">입장</button>
       </form>
       <div class="password-error" id="passwordError" role="alert"></div>
@@ -1330,7 +1368,7 @@
         <span class="yt-logo-badge">
           <svg viewBox="0 0 16 16"><polygon points="4,2.5 13.5,8 4,13.5"/></svg>
         </span>
-        <span><span class="coke-script">Coca-Cola</span><span class="coke-submark">Park Presentation Hub</span></span>
+        <span><span class="coke-script">Coca-Cola</span><span class="coke-submark"><span class="coke-park">PARK</span><span class="coke-hub-label">PRESENTATION HUB</span></span></span>
       </a>
     </div>
 
@@ -1468,14 +1506,16 @@
 
   <script>
     /* 비밀번호 변경: 아래 한 줄의 따옴표 안 텍스트만 수정 */
-    const ACCESS_PASSWORD = 'Park2026';
-    const ACCESS_VERSION = 'v3';
+    const ACCESS_PASSWORD = '2026Park';
+    const ACCESS_VERSION = 'v4';
     const passwordGate = document.getElementById('passwordGate');
     const passwordForm = document.getElementById('passwordForm');
     const passwordInput = document.getElementById('passwordInput');
     const passwordError = document.getElementById('passwordError');
     const accessKey = `parkPresentationAccess:${ACCESS_VERSION}`;
     const accessToken = btoa(ACCESS_PASSWORD);
+    // 브라우저 자동완성으로 비밀번호가 노출되거나 남아 보이지 않도록 초기화
+    passwordInput.value = '';
     const unlockHub = () => {
       sessionStorage.setItem(accessKey, accessToken);
       passwordGate.hidden = true;
@@ -1529,6 +1569,7 @@
         slides: '18장',
         isCinematic: true,
         style: 'CINEMATIC',
+        forumLabel: '(인터스텔라)',
         thumb: 'photo-1446776811953-b23d57bd21aa'
       },
       {
@@ -1541,6 +1582,7 @@
         slides: '10장',
         isCinematic: true,
         style: 'CINEMATIC',
+        forumLabel: '(산업안전포럼)',
         thumb: 'photo-1473445361085-b9a07f55608b'
       },
       {
@@ -1769,6 +1811,7 @@
         slides: '26장',
         isCinematic: true,
         style: 'CINEMATIC',
+        forumLabel: '(안실련 포럼)',
         thumb: 'photo-1473445361085-b9a07f55608b'
       },
       {
@@ -1952,34 +1995,6 @@
         thumb: 'photo-1506744038136-46273834b3fb'
       },
       {
-        id: 'disaster-safety-strategy-main', src: '재난안전 내실화를 위한 전략기획.html', cat: '정책',
-        title: '재난안전 내실화를 위한 전략기획', hook: '재난안전 내실화를 위한 전략기획', desc: '작업폴더 내 발표자료 · INTERACTIVE 형식', slides: '발표자료', isCinematic: false, style: 'INTERACTIVE', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: 'briefing-presentation', src: '재난안전_내실화를_위한_전략기획_briefing_presentation.html', cat: '정책',
-        title: '재난안전 내실화를 위한 전략기획 · 정책 브리핑', hook: '재난안전 내실화를 위한 전략기획 · 정책 브리핑', desc: '작업폴더 내 발표자료 · BRIEFING 형식', slides: '발표자료', isCinematic: false, style: 'BRIEFING', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: '5', src: '재난안전_현장활용_전략기획_5페이지.html', cat: '정책',
-        title: '재난안전 R&D 현장 활용을 위한 전략기획', hook: '재난안전 R&D 현장 활용을 위한 전략기획', desc: '작업폴더 내 발표자료 · INTERACTIVE 형식', slides: '발표자료', isCinematic: false, style: 'INTERACTIVE', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: '', src: '재난안전_현장활용_전략기획_전문가발표.html', cat: '정책',
-        title: '재난안전 R&D 현장 활용을 완성하는 전략기획', hook: '재난안전 R&D 현장 활용을 완성하는 전략기획', desc: '작업폴더 내 발표자료 · INTERACTIVE 형식', slides: '발표자료', isCinematic: false, style: 'INTERACTIVE', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: 'briefing-presentation', src: '행정안전부_중점기술_연구개발_추진현황과_발전전략_briefing_presentation.html', cat: '정책',
-        title: '행정안전부 중점기술 연구개발 추진현황과 발전전략', hook: '행정안전부 중점기술 연구개발 추진현황과 발전전략', desc: '작업폴더 내 발표자료 · BRIEFING 형식', slides: '발표자료', isCinematic: false, style: 'BRIEFING', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: 'cinematic-interactive', src: 'cinematic_interactive.html', cat: '정책',
-        title: '재난안전 내실화를 위한 전략기획', hook: '재난안전 내실화를 위한 전략기획', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: 'cinematic-preview-10', src: 'cinematic_preview_10.html', cat: '정책',
-        title: '재난안전 내실화를 위한 전략기획', hook: '재난안전 내실화를 위한 전략기획', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
         id: 'conference-english-day01', src: 'conference_english_day01.html', cat: '영어',
         title: 'Day 01 · Opening', hook: 'Day 01 · Opening', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', thumb: 'photo-1518770660439-4636190af475'
       },
@@ -2010,10 +2025,6 @@
       {
         id: 'disaster-rnd-briefing-preview', src: 'disaster_rnd_briefing_preview.html', cat: '정책',
         title: '재난안전 연구개발의 실용화의 한계 · 브리핑형', hook: '재난안전 연구개발의 실용화의 한계 · 브리핑형', desc: '작업폴더 내 발표자료 · BRIEFING 형식', slides: '발표자료', isCinematic: false, style: 'BRIEFING', thumb: 'photo-1518770660439-4636190af475'
-      },
-      {
-        id: 'disaster-rnd-cinematic-interactive-preview', src: 'disaster_rnd_cinematic_interactive_preview.html', cat: '정책',
-        title: '재난안전 연구개발의 실용화의 한계', hook: '재난안전 연구개발의 실용화의 한계', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', thumb: 'photo-1518770660439-4636190af475'
       },
       {
         id: 'disaster-rnd-cinematic-legacy-preview', src: 'disaster_rnd_cinematic_legacy_preview.html', cat: '정책',
@@ -2049,9 +2060,14 @@
       },
       {
         id: 'us-korea-legislature-cinematic-legacy', src: 'us_korea_legislature_cinematic_legacy.html', cat: '정치·제도',
-        title: '미국 상원·하원과 대한민국 국회 비교 · 시네마틱 레거시', hook: '미국 상원·하원과 대한민국 국회 비교 · 시네마틱 레거시', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', thumb: 'photo-1518770660439-4636190af475'
+        title: '미국 상원·하원과 대한민국 국회 비교 · 시네마틱 레거시', hook: '미국 상원·하원과 대한민국 국회 비교 · 시네마틱 레거시', desc: '작업폴더 내 발표자료 · CINEMATIC 형식', slides: '발표자료', isCinematic: true, style: 'CINEMATIC', forumLabel: '(상하원비교)', thumb: 'photo-1518770660439-4636190af475'
       },
     ];
+
+    // 인덱스 기본 표시 순서: 시네마틱 → 브리핑·맥킨지 → 인터랙티브
+    // 같은 분류 안에서는 기존 등록 순서를 유지한다.
+    const STYLE_ORDER = { CINEMATIC: 0, BRIEFING: 1, MCKINSEY: 1, INTERACTIVE: 2 };
+    DECKS.sort((a, b) => (STYLE_ORDER[a.style] ?? 99) - (STYLE_ORDER[b.style] ?? 99));
 
     const $ = id => document.getElementById(id);
     const pad = n => String(n + 1).padStart(2, '0');
@@ -2228,7 +2244,7 @@
 
               <div class="yt-thumb-poster">
                 <span class="yt-thumb-cat">${esc(d.cat)} · ${esc(styleLabel)}</span>
-                <div class="yt-thumb-headline">${highlightText(posterHook, q)}</div>
+                <div class="yt-thumb-headline">${d.forumLabel ? `<span class="yt-thumb-kicker">${esc(d.forumLabel)}</span>` : ''}${highlightText(posterHook, q)}</div>
               </div>
 
               <span class="yt-duration">${esc(d.slides)}</span>
@@ -2247,7 +2263,7 @@
                 ${esc(d.cat === '라이프' ? 'LIFE' : d.cat)}
               </div>
               <div class="yt-info">
-                <h3 class="yt-title">${highlightText(d.title, q)}</h3>
+                <h3 class="yt-title">${d.forumLabel ? `<span class="yt-title-kicker">${esc(d.forumLabel)}</span>` : ''}${highlightText(d.title, q)}</h3>
                 <div class="yt-subline">
                   <span>${esc(CAT_LABELS[d.cat] || d.cat)}</span>
                   <svg class="yt-verified" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
